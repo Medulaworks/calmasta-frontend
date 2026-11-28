@@ -741,3 +741,9 @@ You can start consuming ready local contracts now. Core auth/capture/library cod
 - **Proof (command + result + revision):** Initial frontend Actions `46077813600` passed unit tests and failed at route prerender; repaired source passed local `pnpm run build`, `pnpm run typecheck`, the invite BFF test (11/11), and `git diff --check`.
 - **What is NOT done:** Fix commit/push and staging deployment pending; authenticated browser acceptance is still outstanding.
 - **Next action (task ID + files):** FE-ADM04 — publish the fix and confirm CI/deploy, then use a fresh staging invitation for authenticated acceptance testing.
+## Current checkpoint (2026-11-28 — authentication profile error detail)
+
+- **What was done (files + behavior):** `src/server/auth/service.ts` now returns a safe, actionable diagnostic when `/auth/login` or `/auth/register` succeeds but the subsequent `/account/me` lookup fails. It includes HTTP status, allowlisted backend code, and correlation reference; it never exposes the raw upstream body. `service.test.ts` covers both login and registration paths.
+- **Proof (command + result + revision):** Focused diagnostics tests passed 2/2; `pnpm run typecheck` and `git diff --check` passed. Staging API `/health` and `/ready` returned 200. No staging login/signup request was sent.
+- **What is NOT done:** The original response lacked an upstream correlation ID, so its exact cause cannot be recovered. The fix is local only; no commit, push, or deployment.
+- **Next action (task ID + files):** FE-A04 — publish after review, retry the failing staging flow, and investigate the fresh reference in backend logs.

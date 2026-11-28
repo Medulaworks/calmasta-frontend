@@ -44,3 +44,4 @@ next-env.d.ts
 # local dev object storage
 .data/
 .josiah-txt
+docs
