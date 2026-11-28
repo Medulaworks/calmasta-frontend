@@ -1,5 +1,12 @@
 # AUTH consumption
 
+## 2026-11-28 — account profile failure diagnostics
+
+- **What was done (files + behavior):** `src/server/auth/service.ts` now distinguishes successful credential authentication followed by failed `/account/me` profile loading. It returns HTTP 502 with a safe diagnostic code, upstream status, allowlisted backend code, and correlation reference; raw upstream messages and bodies are not exposed. Structured server logs record the same safe diagnostic fields.
+- **Proof (command + result + revision):** Focused `src/server/auth/service.test.ts` diagnostics passed 2/2; `pnpm run typecheck` and `git diff --check` passed. Staging API `/health` and `/ready` each returned HTTP 200. No staging signup/login request was sent.
+- **What is NOT done:** The original staging failure’s exact upstream response cannot be recovered because the old BFF response omitted it; backend root cause and deployed behavior remain unverified. Change is local only; no commit, push, or deployment.
+- **Next action (task ID + files):** FE-A04 — after this diagnostic change is deployed, retry staging login/signup and use its correlation reference to inspect the corresponding backend failure.
+
 ## 2026-11-09 — hosted rollout and verification
 
 - **What was done (files + behavior):** Pulled and deployed latest fixes for both repositories. Deployed staging backend (7b8b046), production backend (7b8b046), and production frontend (fdcb2b1). Verified playback auth/error handling with support references, fail-closed telemetry (503), and process health.

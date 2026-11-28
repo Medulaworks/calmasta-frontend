@@ -651,3 +651,10 @@ Internal authentication supersedes hosted-provider setup for FE-A01–FE-A04. Lo
 - **Proof (command + result + revision):** Frontend826cdcb + scoped diff: integrations-view.test.tsx14/14, scoped ESLint, pnpm typecheck and git diff --check passed after new credential-test UI regressions failed before implementation. Backend30/30 disposable PG/local SMTP fixture checks plus build/OpenAPI149 passed; review findings fixed/rechecked.
 - **What is NOT done:** No browser or live provider tests, credential change, DB migration or hosted deployment. Current configured credentials are tested only when an authorized admin explicitly clicks the button.
 - **Next action (task ID + files):** FE-ADM02/CP-03 — refresh /admin/integrations and expand Email/OpenRouter/Woo; apply/activate first when required. Hosted agent uses refreshed scoped archive for frontend/backend endpoint and metadata changes.
+## 2026-11-28 — authentication profile error detail
+
+- **Status:** IMPLEMENTED locally; PARTIALLY_TESTED.
+- **What was done:** The auth BFF now reports safe `/account/me` upstream status/code/correlation details when credentials were accepted but profile loading fails.
+- **Proof:** Focused diagnostics tests 2/2, `pnpm run typecheck`, and `git diff --check` passed. Staging `/health` and `/ready` returned 200; no account-flow request was made.
+- **What is NOT done:** The original staging error cannot be reconstructed; deploy and retry are needed to capture a fresh correlation reference and identify the backend root cause.
+- **Next action:** FE-A04 — publish through the approved release process, retry staging auth, then inspect backend logs by correlation reference.

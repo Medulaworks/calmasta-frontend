@@ -671,3 +671,8 @@ Next action: OTEL-09/OPERATIONS — operator provisions fixture capture/cookie a
 - **Proof (command + result + revision):** Initial Actions `46077813600` unit tests passed but production build failed during prerender. After the fix, `pnpm run build`, `pnpm run typecheck`, `npx vitest run src/server/auth/service.public.test.ts` (11/11), and `git diff --check` passed locally on Next.js `16.4.6`.
 - **What is NOT done:** Fix commit publication and staging deployment pending; no authenticated browser acceptance.
 - **Next action (task ID + files):** FE-ADM04 — publish the Suspense fix, wait for staging CI/deploy, then verify a fresh invitation in the authenticated browser.
+## 2026-11-28 — authentication profile diagnostics
+- **What was done:** BFF returns safe `/account/me` status/code/reference details after accepted credentials; raw upstream messages remain private.
+- **Proof:** Focused tests 2/2, typecheck, diff check passed; staging health/ready 200. No auth attempt or deployment.
+- **What is NOT done:** Original root cause is unrecoverable; change remains local.
+- **Next action:** FE-A04 — publish, retry staging, inspect fresh correlation reference.
