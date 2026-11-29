@@ -97,6 +97,16 @@ it("propagates backend error codes without inventing success", async () => {
   });
 });
 
+it("preserves the backend correlation id so support can find checkout repair logs", async () => {
+  setup();
+  fetcher.mockResolvedValue(json({ code: "woo_customer_identity_conflict", correlationId: "a1b2c3d4-1111-4111-8111-111111111111" }, 409));
+  await expect(createCheckout("calmasta-plan-pro")).rejects.toMatchObject({
+    status: 409,
+    code: "woo_customer_identity_conflict",
+    correlationId: "a1b2c3d4-1111-4111-8111-111111111111",
+  });
+});
+
 it("types checkout_url as nullable and returns null without redirecting", async () => {
   setup();
   fetcher.mockResolvedValue(
@@ -152,5 +162,7 @@ it("explains unavailable offers with actionable guidance", () => {
     /checkout|available/i,
   );
   expect(checkoutUnavailableMessage("busy")).toMatch(/busy|try again/i);
+  expect(checkoutUnavailableMessage("workspace_owner_required")).toMatch(/workspace owner/i);
+  expect(checkoutUnavailableMessage("email_not_verified")).toMatch(/verify.*email/i);
   expect(checkoutUnavailableMessage(null)).toMatch(/not available|unavailable/i);
 });

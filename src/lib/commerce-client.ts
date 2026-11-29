@@ -43,6 +43,8 @@ export interface CatalogItem {
   is_subscription: boolean;
   /** False when the offer cannot be bought (e.g. Pro while subscriptions are unavailable). */
   checkoutEnabled: boolean;
+  /** True when explicit checkout will safely provision this verified owner's sandbox store customer. */
+  customerProvisioningAvailable?: boolean;
   /** Machine reason for checkoutEnabled === false, e.g. "subscriptions_unavailable". */
   reason: string | null;
   entitlementPolicy?: EntitlementPolicy | null;
@@ -106,7 +108,10 @@ async function req<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, { cache: "no-store", ...init, headers: merged });
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, body.error ?? "Failed", body.code);
+  if (!res.ok) {
+    const correlationId = typeof body.correlationId === "string" && /^[a-f0-9-]{36}$/i.test(body.correlationId) ? body.correlationId : undefined;
+    throw new ApiError(res.status, body.error ?? "Failed", body.code, correlationId);
+  }
   return body as T;
 }
 
@@ -197,6 +202,8 @@ export function checkoutUnavailableMessage(reason: string | null | undefined): s
   switch (reason) {
     case "subscriptions_unavailable":
       return "Recurring subscriptions aren’t available yet. Extra-hour packs can still be bought below.";
+    case "subscription_gateway_unverified":
+      return "Pro subscriptions are not ready for checkout yet. Please contact support if this continues.";
     case "checkout_bridge_unavailable":
       return "Checkout isn’t connected yet. Your plan and usage are unchanged — please try again later.";
     case "busy":
@@ -204,6 +211,15 @@ export function checkoutUnavailableMessage(reason: string | null | undefined): s
       return "The store is busy. Please try again — you won’t be charged twice for the same attempt.";
     case "unknown_sku":
       return "That offer is no longer available. Please choose another pack.";
+    case "workspace_owner_required":
+      return "Only the workspace owner can start checkout.";
+    case "email_not_verified":
+      return "Verify your account email before starting checkout.";
+    case "woo_customer_link_required":
+      return "The store account is not ready for checkout. Please contact support.";
+    case "woo_customer_provisioning_pending":
+    case "woo_customer_provisioning_unavailable":
+      return "We couldn’t confirm your store account, so checkout was not started. Please try again or contact support.";
     default:
       return "This offer is not available right now. Your plan and usage are unchanged.";
   }

@@ -216,6 +216,7 @@ Canonical frontend acceptance criteria live here. Backend acceptance remains in 
 | FE-WOO-02 | BILLING | Capability-aware purchase flow: per-offer gating, stable idempotency keys, trusted-origin redirects, `/dashboard/billing` route (`billing-view.tsx`, `plan-view.tsx` packs link) | IMPLEMENTED | PASSED |
 | FE-WOO-03 | BILLING | Return & polling confirmation: `/billing/return?intent=` ignores query claims, polls intent to activation, refreshes `/plan`, success banner (`checkout-status-view.tsx`) | IMPLEMENTED | PASSED |
 | FE-WOO-04 | BILLING | Plan/credits display vs woo-entitlements-v1: creditPacks, included+purchased total, grace/pause/subscription states, real `GET /api/plan` consumer (`plan-client.ts`, `plan-view.tsx`) | IMPLEMENTED | PASSED |
+| FE-WOO-05 | BILLING | Explicit monthly Pro checkout from `/dashboard/plan`; advertise verified-owner customer provisioning, preserve idempotency and trusted HTTPS redirect, and give actionable fail-closed support messaging with correlation reference (`plan-view.tsx`, commerce client) | IMPLEMENTED | PASSED locally; hosted acceptance pending |
 
 ## Execution order
 

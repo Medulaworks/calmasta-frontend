@@ -747,3 +747,9 @@ You can start consuming ready local contracts now. Core auth/capture/library cod
 - **Proof (command + result + revision):** Focused diagnostics tests passed 2/2; `pnpm run typecheck` and `git diff --check` passed. Staging API `/health` and `/ready` returned 200. No staging login/signup request was sent.
 - **What is NOT done:** The original response lacked an upstream correlation ID, so its exact cause cannot be recovered. The fix is local only; no commit, push, or deployment.
 - **Next action (task ID + files):** FE-A04 — publish after review, retry the failing staging flow, and investigate the fresh reference in backend logs.
+## 2026-11-29 — Pro checkout CTA and fail-closed guidance implemented locally
+
+- **What was done (files + behavior):** `/dashboard/plan` now enables only monthly Pro when the catalog says checkout is available, starts one idempotent checkout request, redirects only to trusted HTTPS Woo URLs, and explains provisioning/conflict errors with the correlation reference for support. Commerce client propagates safe server references. No Vercel configuration or deployment was changed.
+- **Proof (command + result + revision):** `pnpm test` 590/590, `pnpm run typecheck` PASS, `pnpm run build` PASS; touched-file ESLint zero errors (one pre-existing unused `PromoModal.current` warning); `git diff --check` PASS.
+- **What is NOT done:** No Vercel publication, staging API release, signed-in browser checkout, or Woo order/customer mutation.
+- **Next action (task ID + files):** After the paired API change is deployed and verified on staging, publish this frontend through the Vercel workflow and check with a disposable staging owner.

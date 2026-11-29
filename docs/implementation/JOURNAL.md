@@ -676,3 +676,9 @@ Next action: OTEL-09/OPERATIONS — operator provisions fixture capture/cookie a
 - **Proof:** Focused tests 2/2, typecheck, diff check passed; staging health/ready 200. No auth attempt or deployment.
 - **What is NOT done:** Original root cause is unrecoverable; change remains local.
 - **Next action:** FE-A04 — publish, retry staging, inspect fresh correlation reference.
+## 2026-11-29 — Pro checkout CTA and support messaging
+
+- **What was done:** Enabled explicit monthly Pro checkout with stable idempotency, trusted Woo redirect checks, and clear fail-closed support instructions/correlation references.
+- **Proof:** Frontend suite 590/590; typecheck and Next build PASS; scoped ESLint zero errors, diff check PASS. API paired isolated suite 700/700 and preflight PASS.
+- **What is NOT done:** API staging release, Vercel publication, live Woo state changes, and authenticated hosted acceptance.
+- **Next action:** Release API first, verify API/worker adoption, then publish and owner-test the frontend through Vercel.
