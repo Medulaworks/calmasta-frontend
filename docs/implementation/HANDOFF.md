@@ -1,9 +1,9 @@
-## Current checkpoint (2026-11-27 — Admin viewer access and invitation usability)
+## Current checkpoint (2026-11-29 — Admin integration timeout guidance)
 
-- **What was done (files + behavior):** `plans-view.tsx` and `billing-plans.tsx` hide plan, price, pack and promo mutations without `settings_edit`; customer minute and plan changes require the existing customer action capability; `email-templates-view.tsx` is read-only without `settings_edit`; integrations permission alerts and admin API permission errors use plain language; invite account password fields have accessible show/hide buttons. The admins table now uses the existing customer-detail session metadata endpoint to display each admin’s latest sign-in timestamp. Existing backend authorization remains authoritative.
-- **Proof (command + result + revision):** Frontend `npm run typecheck` and `git diff --check` passed after the admins table fix. No tests/browser interaction or backend runtime change.
-- **What is NOT done:** Browser acceptance for viewer/owner role behavior, invitation eye controls and live last-sign-in refresh; no commit, push or deployment.
-- **Next action (task ID + files):** FE-ADM01/FE-ADM04 — confirm the sign-in timestamps and role controls in local UI, then include in an approved frontend release.
+- **What was done (files + behavior):** `integrations-view.tsx` now gives WooCommerce API timeouts WooCommerce-specific guidance and retains SMTP-specific guidance for email timeouts. Existing integration controls and backend behavior are unchanged.
+- **Proof (command + result + revision):** Scoped ESLint, `pnpm run typecheck`, and `git diff --check` passed. No automated tests or browser interaction run.
+- **What is NOT done:** Hosted staging adoption and confirmation of the corrected message; the applied WooCommerce API check itself still times out and needs server/store connectivity diagnosis.
+- **Next action (task ID + files):** FE-ADM02 — publish the frontend change to staging, then re-open `/admin/integrations` and verify WooCommerce shows the provider-specific timeout message.
 
 
 ## 2026-11-20 — browser telemetry staging source verified

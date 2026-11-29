@@ -682,3 +682,8 @@ Next action: OTEL-09/OPERATIONS — operator provisions fixture capture/cookie a
 - **Proof:** Frontend suite 590/590; typecheck and Next build PASS; scoped ESLint zero errors, diff check PASS. API paired isolated suite 700/700 and preflight PASS.
 - **What is NOT done:** API staging release, Vercel publication, live Woo state changes, and authenticated hosted acceptance.
 - **Next action:** Release API first, verify API/worker adoption, then publish and owner-test the frontend through Vercel.
+## 2026-11-29 — WooCommerce credential timeout guidance
+- **What was done (files + behavior):** FE-ADM02: `integrations-view.tsx` now identifies `check_timed_out` as a WooCommerce API timeout on Woo cards while keeping SMTP-specific guidance for Email; `WORK_PLAN.md` and `HANDOFF.md` updated.
+- **Proof (command + result + revision):** Scoped ESLint, `pnpm run typecheck`, and `git diff --check` passed. No tests or browser interaction run.
+- **What is NOT done:** Hosted adoption and confirmation remain pending; WooCommerce API connectivity still times out.
+- **Next action (task ID + files):** FE-ADM02 — publish and verify the `/admin/integrations` timeout message; diagnose WooCommerce API reachability separately.
