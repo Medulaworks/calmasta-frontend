@@ -1,4 +1,4 @@
-import { CreditCard, House, ScrollText, Settings2, ShieldCheck, Users, Video } from "lucide-react";
+import { CreditCard, House, LifeBuoy, ScrollText, Settings2, ShieldCheck, Users, Video } from "lucide-react";
 
 const A = "/admin";
 
@@ -21,6 +21,12 @@ export const SECTIONS = [
     label: "Recordings",
     Icon: Video,
     tabs: [{ href: `${A}/captures`, label: "Recordings" }],
+  },
+  {
+    id: "support",
+    label: "Support",
+    Icon: LifeBuoy,
+    tabs: [{ href: `${A}/support`, label: "Support" }],
   },
   {
     id: "users",
@@ -80,7 +86,7 @@ export function sectionFor(pathname: string) {
 /** The side menu is grouped so it reads as a map of the staff area, not a flat list. */
 export const NAV_GROUPS: ReadonlyArray<{ label: string; ids: ReadonlyArray<(typeof SECTIONS)[number]["id"]> }> = [
   { label: "Overview", ids: ["home"] },
-  { label: "Customers", ids: ["users", "captures"] },
+  { label: "Customers", ids: ["users", "captures", "support"] },
   { label: "Money", ids: ["billing"] },
   { label: "System", ids: ["settings", "activity", "admins"] },
 ];

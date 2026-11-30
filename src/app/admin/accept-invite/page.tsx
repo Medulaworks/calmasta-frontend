@@ -3,12 +3,19 @@ import AcceptInviteClient from "./client";
 
 export const metadata = { title: "Accept invite · Joobah", robots: { index: false, follow: false } };
 
-export default function Page({ searchParams }: { searchParams: { token?: string } }) {
-  const token = typeof searchParams.token === "string" ? searchParams.token : "";
+type PageProps = { searchParams: Promise<{ token?: string | string[] }> };
+
+async function AcceptInvitePage({ searchParams }: PageProps) {
+  const params = await searchParams;
+  const token = typeof params.token === "string" ? params.token : "";
   // Do not propagate token via analytics/logs; strip from URL after reading
+  return <AcceptInviteClient initialToken={token} />;
+}
+
+export default function Page(props: PageProps) {
   return (
     <Suspense fallback={null}>
-      <AcceptInviteClient initialToken={token} />
+      <AcceptInvitePage {...props} />
     </Suspense>
   );
 }

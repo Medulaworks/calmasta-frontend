@@ -13,6 +13,7 @@ import {
   Gauge,
   Info,
   LogOut,
+  LifeBuoy,
   LoaderCircle,
   Settings,
   ShieldCheck,
@@ -27,6 +28,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Brand } from "@/components/ui/brand";
 import { useDismiss } from "@/components/ui/use-dismiss";
 import { CaptureMenu } from "./capture-menu";
+import { SupportModal } from "@/components/support/support-modal";
 import { HeaderSearch } from "./header-search";
 import { signOut } from "@/lib/auth-client";
 import { setSidebarCollapsed, useSidebarCollapsed } from "@/lib/sidebar";
@@ -337,6 +339,7 @@ function ProfileMenu({
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState("");
+  const [supportOpen, setSupportOpen] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const close = useCallback(() => setOpen(false), []);
@@ -462,6 +465,9 @@ function ProfileMenu({
               <Gauge aria-hidden className="h-4 w-4 text-muted" /> Plan and
               usage
             </Link>
+            <button type="button" role="menuitem" onClick={() => { setSupportOpen(true); }} className={item}>
+              <LifeBuoy aria-hidden className="h-4 w-4 text-muted" /> Support
+            </button>
             {profile?.isStaff && (
               <Link
                 href="/admin"
@@ -504,6 +510,7 @@ function ProfileMenu({
           </div>
         </div>
       )}
+      {supportOpen && <SupportModal name={profile?.name ?? ""} email={profile?.email ?? ""} onClose={() => setSupportOpen(false)} />}
     </div>
   );
 }

@@ -1,3 +1,11 @@
+## 2026-11-27 — Admin viewer access and invitation usability
+
+- **Status:** IMPLEMENTED locally; PARTIALLY_TESTED.
+- **What was done:** FE-ADM01/FE-ADM04 frontend refinements: viewer capability gates remove plan, pricing, pack, promo, email-template and customer mutation controls; integrations permission failures use readable copy; invitation password fields can toggle visibility; the admins table reads each admin’s latest session timestamp from the existing customer detail endpoint.
+- **Proof:** `npm run typecheck` and `git diff --check` passed. No tests/browser acceptance, commit, push or deployment.
+- **What is NOT done:** Hosted role acceptance, manual invite-page interaction and live last-sign-in display acceptance.
+- **Next action:** FE-ADM01/FE-ADM04 — confirm viewer and owner behavior in local admin pages, then publish through the normal release process.
+
 
 ## 2026-11-20 — browser telemetry staging source verified
 
@@ -199,13 +207,16 @@ Canonical frontend acceptance criteria live here. Backend acceptance remains in 
 | FE-X04 | PENDING | Real Google/Microsoft calendar connect/agenda/disconnect after M7 contracts; no dev/Nylas substitution | BLOCKED | NOT_TESTED |
 | FE-X05 | PENDING | Host and guest booking/slots/manage/ICS after M7 APIs and safe public routing | BLOCKED | NOT_TESTED |
 | FE-ADM01 | ADMIN | Backend admin/telemetry/Q&A consumption on staging/prod via runtime86bc932 113-path OpenAPI (migrations026/027 applied, checksums verified); frontend BFF staff login/logout/me/capabilities (origin/CSRF, opaque HttpOnly, traceparent), pagination cursor UUID/limit1-100/search≤100/from/to, version409, Idempotency-Key+reason, write-only encrypted keys restart_required, partial_ai_extraction; on feature/frontend-admin-telemetry-consumption, preserve transcript editor/exports | IMPLEMENTED | PARTIALLY_TESTED |
-| FE-ADM02 | ADMIN | Integration activation applies automatically after current work drains; page polls fresh API/worker adoption and exposes staff-authorized environment-scoped paginated history with actor, UTC time, version, reason and field names; WooCommerce replacement requires explicit sandbox/production mode selection; no credential values | IMPLEMENTED | PARTIALLY_TESTED |
+| FE-ADM02 | ADMIN | Integration activation applies automatically after current work drains; page polls fresh API/worker adoption and exposes staff-authorized environment-scoped paginated history with actor, UTC time, version, reason and field names; WooCommerce replacement requires explicit sandbox/production mode selection; provider-specific credential timeout messages; no credential values | IMPLEMENTED | PARTIALLY_TESTED |
+| FE-ADM03 | ADMIN | `/admin/admins` lists pending invite emails from the staff-authorized invites API and offers a visible resend button with a 60-second per-invite cooldown; no invite token exposure | IMPLEMENTED | PARTIALLY_TESTED |
+| FE-ADM04 | ADMIN | `/admin/accept-invite` dynamically selects account creation or sign-in from a valid token-scoped lookup, then handles email verification, password recovery, invite acceptance, and admin sign-in in one page; no account-mode buttons or arbitrary email checks | IMPLEMENTED | PARTIALLY_TESTED |
 | FE-X06 | PENDING | Notifications and staff HTTP controls after backend contracts/authorization, not operator CLI exposure | BLOCKED | NOT_TESTED |
 | FE-X07 | PENDING | Paid plan/checkout/credits after M2 approval; account/capture deletion after S02 tombstone contract | BLOCKED | NOT_TESTED |
 | FE-WOO-01 | BILLING | Commerce client correctness: header merge, nullable checkout_url, relative returnUrl (`src/lib/commerce-client.ts`, tests, commerce BFF allowlist) | IMPLEMENTED | PASSED |
 | FE-WOO-02 | BILLING | Capability-aware purchase flow: per-offer gating, stable idempotency keys, trusted-origin redirects, `/dashboard/billing` route (`billing-view.tsx`, `plan-view.tsx` packs link) | IMPLEMENTED | PASSED |
 | FE-WOO-03 | BILLING | Return & polling confirmation: `/billing/return?intent=` ignores query claims, polls intent to activation, refreshes `/plan`, success banner (`checkout-status-view.tsx`) | IMPLEMENTED | PASSED |
 | FE-WOO-04 | BILLING | Plan/credits display vs woo-entitlements-v1: creditPacks, included+purchased total, grace/pause/subscription states, real `GET /api/plan` consumer (`plan-client.ts`, `plan-view.tsx`) | IMPLEMENTED | PASSED |
+| FE-WOO-05 | BILLING | Explicit monthly Pro checkout from `/dashboard/plan`; advertise verified-owner customer provisioning, preserve idempotency and trusted HTTPS redirect, and give actionable fail-closed support messaging with correlation reference (`plan-view.tsx`, commerce client) | IMPLEMENTED | PASSED locally; hosted acceptance pending |
 
 ## Execution order
 
@@ -641,3 +652,10 @@ Internal authentication supersedes hosted-provider setup for FE-A01–FE-A04. Lo
 - **Proof (command + result + revision):** Frontend826cdcb + scoped diff: integrations-view.test.tsx14/14, scoped ESLint, pnpm typecheck and git diff --check passed after new credential-test UI regressions failed before implementation. Backend30/30 disposable PG/local SMTP fixture checks plus build/OpenAPI149 passed; review findings fixed/rechecked.
 - **What is NOT done:** No browser or live provider tests, credential change, DB migration or hosted deployment. Current configured credentials are tested only when an authorized admin explicitly clicks the button.
 - **Next action (task ID + files):** FE-ADM02/CP-03 — refresh /admin/integrations and expand Email/OpenRouter/Woo; apply/activate first when required. Hosted agent uses refreshed scoped archive for frontend/backend endpoint and metadata changes.
+## 2026-11-28 — authentication profile error detail
+
+- **Status:** IMPLEMENTED locally; PARTIALLY_TESTED.
+- **What was done:** The auth BFF now reports safe `/account/me` upstream status/code/correlation details when credentials were accepted but profile loading fails.
+- **Proof:** Focused diagnostics tests 2/2, `pnpm run typecheck`, and `git diff --check` passed. Staging `/health` and `/ready` returned 200; no account-flow request was made.
+- **What is NOT done:** The original staging error cannot be reconstructed; deploy and retry are needed to capture a fresh correlation reference and identify the backend root cause.
+- **Next action:** FE-A04 — publish through the approved release process, retry staging auth, then inspect backend logs by correlation reference.

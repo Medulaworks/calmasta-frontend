@@ -4,7 +4,8 @@ import { dashboardPath } from "@/lib/app-routes";
 
 import { AlertTriangle, ArrowRight, Check, Clock, Info, Zap } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -12,8 +13,55 @@ import { type CreditPackView, type PlanSummary, type PromoPreview, applyPendingP
 import { PLAN_LABEL, type PaidPlanId, isPaidPlan } from "@/lib/plan-types";
 import { annualPrice, formatPrice, yearlyTotal } from "@/lib/pricing";
 import { formatMinutes } from "@/lib/status";
+import { ApiError } from "@/lib/upload-client";
+import { CHECKOUT_RETURN_PATH, checkoutUnavailableMessage, createCheckout, createCheckoutHandoff, getCatalog, isTrustedCheckoutHandoffUrl, purchaseKeyStore, submitCheckoutHandoff, type CatalogItem } from "@/lib/commerce-client";
 
 type Billing = "monthly" | "annual";
+
+export function proCheckoutState(offer: CatalogItem | undefined, billing: Billing, loading: boolean, failed: boolean) {
+  if (loading) return { disabled: true, label: "Checking checkout…", detail: null as string | null };
+  if (failed) return { disabled: true, label: "Upgrade to Pro", detail: "Checkout availability couldn’t be checked. Refresh the page or contact support if this continues." };
+  if (billing === "annual") return { disabled: true, label: "Choose monthly to upgrade to Pro", detail: "Yearly Pro checkout isn’t available yet. Choose Monthly to continue." };
+  if (!offer) return { disabled: true, label: "Upgrade to Pro", detail: checkoutUnavailableMessage("commerce_product_unmapped") };
+  if (!offer.checkoutEnabled) return { disabled: true, label: "Upgrade to Pro", detail: checkoutUnavailableMessage(offer.reason) };
+  return { disabled: false, label: "Upgrade to Pro", detail: offer.customerProvisioningAvailable ? "We’ll safely set up your store account when you continue." : null };
+}
+
+export async function runProCheckout(
+  keys: ReturnType<typeof purchaseKeyStore>,
+  origins: readonly string[],
+  navigate: (url: string, token: string) => void,
+): Promise<{ redirected: true } | { redirected: false; message: string }> {
+  const result = await createCheckout("calmasta-plan-pro", CHECKOUT_RETURN_PATH, keys.keyFor("calmasta-plan-pro"));
+  if (!result.checkout_url) return { redirected: false, message: result.reason ? checkoutUnavailableMessage(result.reason) : "The store hasn’t provided a checkout page. Nothing was charged — please contact support." };
+  const allowedOrigins = result.checkoutOrigins ?? origins;
+  if (!isTrustedCheckoutHandoffUrl(result.checkout_url, allowedOrigins)) return { redirected: false, message: "The store returned an unapproved checkout destination, so we stayed here. Nothing was charged — please contact support." };
+  const handoff = await createCheckoutHandoff(result.id);
+  if (handoff.checkout_url !== result.checkout_url || !handoff.token || !isTrustedCheckoutHandoffUrl(handoff.checkout_url, allowedOrigins)) return { redirected: false, message: "We couldn’t verify the secure checkout handoff, so we stayed here. Nothing was charged — please try again." };
+  navigate(handoff.checkout_url, handoff.token);
+  return { redirected: true };
+}
+
+export function proCheckoutErrorMessage(error: unknown): string {
+  if (error instanceof ApiError && ["woo_customer_identity_conflict", "woo_customer_link_conflict"].includes(error.code ?? "")) {
+    const reference = error.correlationId ?? "WOO_CUSTOMER_REVIEW_REQUIRED";
+    return `We couldn’t safely match your account to the store, so checkout was not started. Please contact support and share reference ${reference}. Support can verify your account and link it manually.`;
+  }
+  if (error instanceof ApiError && ["woo_customer_provisioning_pending", "woo_customer_provisioning_unavailable"].includes(error.code ?? "")) {
+    const reference = error.correlationId ? ` Reference: ${error.correlationId}.` : "";
+    return `We couldn’t confirm your store account, so checkout was not started. Please try again. If it continues, contact support.${reference}`;
+  }
+  if (error instanceof ApiError && error.status === 401) return "Your session ended. Please sign in again.";
+  return error instanceof Error && error.message !== "Failed" ? error.message : "We couldn’t start Pro checkout. Please try again or contact support.";
+}
+
+function formatCommercePrice(amountCents: number, currency: string) {
+  try {
+    return new Intl.NumberFormat("en-US", { style: "currency", currency: currency.toUpperCase() }).format(amountCents / 100);
+  } catch {
+    return `${(amountCents / 100).toFixed(2)} ${currency.toUpperCase()}`;
+  }
+}
 
 /** The month's allowance as one bar: solid for minutes already used, striped for minutes held back for recordings still being processed. */
 function Meter({ used, reserved, total, exhausted }: { used: number; reserved: number; total: number; exhausted: boolean }) {
@@ -147,8 +195,14 @@ function BillingToggle({
 export function PlanView() {
   const [plan, setPlan] = useState<PlanSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [billing, setBilling] = useState<Billing>("annual");
+  const [billing, setBilling] = useState<Billing>("monthly");
   const [promoOpen, setPromoOpen] = useState(false);
+  const [checkoutBusy, setCheckoutBusy] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [checkoutMessage, setCheckoutMessage] = useState<string | null>(null);
+  const checkoutInFlight = useRef(false);
+  const checkoutKeys = useRef(purchaseKeyStore());
+  const catalog = useQuery({ queryKey: ["commerce-catalog"], queryFn: getCatalog });
 
   useEffect(() => {
     let cancelled = false;
@@ -179,6 +233,25 @@ export function PlanView() {
   const annual = billing === "annual";
   const proPerMonth = pricing ? (annual ? annualPrice(pricing.proMonthly, pricing.annualDiscountPct) : pricing.proMonthly) : 0;
   const businessPerMonth = pricing ? (annual ? annualPrice(pricing.businessMonthly, pricing.annualDiscountPct) : pricing.businessMonthly) : 0;
+  const proOffer = catalog.data?.items.find((item) => item.sku === "calmasta-plan-pro");
+  const proActionState = proCheckoutState(proOffer, billing, catalog.isLoading, catalog.isError);
+  const checkoutPro = async () => {
+    if (checkoutInFlight.current || proActionState.disabled) return;
+    checkoutInFlight.current = true;
+    setCheckoutBusy(true);
+    setCheckoutError(null);
+    setCheckoutMessage(null);
+    try {
+      const result = await runProCheckout(checkoutKeys.current, catalog.data?.checkoutOrigins ?? [], (url, token) => submitCheckoutHandoff(url, token));
+      if (!result.redirected) setCheckoutMessage(result.message);
+    } catch (e) {
+      if (e instanceof ApiError && ([400, 404].includes(e.status) || e.status === 409 && e.code === "idempotency_conflict")) checkoutKeys.current.rotate("calmasta-plan-pro");
+      setCheckoutError(proCheckoutErrorMessage(e));
+    } finally {
+      checkoutInFlight.current = false;
+      setCheckoutBusy(false);
+    }
+  };
   const pending = plan.plan.status === "pending_activation";
   const grace = plan.plan.status === "grace";
   const paused = plan.paused;
@@ -205,6 +278,17 @@ export function PlanView() {
         <Link href="/dashboard/plan/confirming" className={buttonClass("secondary", wide)}>
           <Clock aria-hidden className="size-4" /> Waiting for payment
         </Link>
+      );
+    if (which === "pro" && current === "free")
+      return (
+        <div className="space-y-2">
+          <button type="button" disabled={proActionState.disabled || checkoutBusy} aria-disabled={proActionState.disabled || checkoutBusy} onClick={() => void checkoutPro()} className={`${buttonClass("primary", wide)} disabled:pointer-events-none disabled:opacity-60`}>
+            {checkoutBusy ? "Opening checkout…" : proActionState.label}
+          </button>
+          {proActionState.detail && <p className="text-xs text-muted" role={proActionState.disabled ? "note" : "status"}>{proActionState.detail}</p>}
+          {checkoutError && <Note tone="danger" role="alert">{checkoutError}</Note>}
+          {checkoutMessage && <Note tone="info">{checkoutMessage}</Note>}
+        </div>
       );
     const href = checkoutHref(plan, which, annual);
     // Moving between paid plans is a switch; from Free it is an upgrade. Business is the step up from Pro, so "Switch to Pro" is the quieter button.
@@ -313,8 +397,8 @@ export function PlanView() {
             highlight
             badge="Most popular"
             blurb="For people who record and write up conversations every week."
-            price={pricing ? formatPrice(pricing.currency, proPerMonth) : <span className="text-xl font-medium text-muted">Coming soon</span>}
-            priceNote={pricing ? (annual ? `per month, billed yearly (${formatPrice(pricing.currency, yearlyTotal(proPerMonth))})` : "per month, billed monthly") : "Pricing isn’t available yet."}
+            price={proOffer ? formatCommercePrice(proOffer.amount_cents, proOffer.currency) : pricing ? formatPrice(pricing.currency, proPerMonth) : <span className="text-xl font-medium text-muted">Coming soon</span>}
+            priceNote={proOffer ? "per month, billed monthly" : pricing ? (annual ? `per month, billed yearly (${formatPrice(pricing.currency, yearlyTotal(proPerMonth))})` : "per month, billed monthly") : "Pricing isn’t available yet."}
             action={paidAction("pro")}
             points={[
               `${proH} of processing each month`,

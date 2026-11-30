@@ -1,0 +1,12 @@
+{{SENDER_NAME}} SHARED NOTES WITH YOU
+
+{{sender_name}} shared the notes from {{meeting_title}} with you. You can read them in your browser. They are view-only.
+
+Open the notes: {{action_url}}
+
+Only the notes {{sender_name}} chose to share are shown. Later edits they make aren’t shared automatically.
+
+--
+Joobah
+Help: {{support_email}}
+Privacy: {{app_url}}/privacy-policy

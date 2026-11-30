@@ -38,10 +38,15 @@ const TEST_MESSAGES: Record<string, string> = {
   smtp_delivery_rejected: "SMTP rejected the sender or recipient. Check the applied sender and the sample recipient.",
   api_access_verified: "Read-only API access succeeded.", authentication_failed: "Authentication was rejected. Check the applied credentials.",
   access_denied: "These credentials do not have access to this API.", provider_unavailable: "The provider is unavailable. Try again later.",
-  invalid_provider_response: "The provider returned an unexpected response.", check_timed_out: "Connection to the email server timed out after 5 seconds. Please check your SMTP host, port, and firewall.",
+  invalid_provider_response: "The provider returned an unexpected response.", check_timed_out: "The provider did not respond within 5 seconds. Check its availability and network access.",
   connection_failed: "We couldn’t connect using the applied configuration. Please try again.", configuration_missing: "The applied configuration is incomplete.",
   applied_version_changed: "The version changed during this check. Test again after application finishes.", test_pending: "This test has not finished. Try again in 30 seconds.",
   applied_version_required: "Wait until the active version is applied to the API before testing.", integration_test_rate_limited: "Wait 30 seconds before starting another test for this service.",
+};
+const testMessage = (id: string, code: string) => {
+  if (code === "check_timed_out" && id === "mail") return "Connection to the email server timed out after 5 seconds. Please check your SMTP host, port, and firewall.";
+  if (code === "check_timed_out" && id === "woo") return "WooCommerce API did not respond within 5 seconds. Check the store URL, REST API credentials, and network/firewall access.";
+  return TEST_MESSAGES[code] ?? "The credential check did not complete.";
 };
 const testLimit = (id: string) => id === "mail" ? "Sends one fixed diagnostic email to the sample recipient you provide. Success proves SMTP acceptance, not inbox placement." : id === "openrouter" ? "Checks API key authentication only. Does not generate content or verify model access and available credit." : "Checks read-only WooCommerce API access. Does not create a payment or verify checkout, subscriptions or webhook signing.";
 const key = () => crypto.randomUUID().replace(/-/g, "").slice(0, 16).padEnd(8, "0");
@@ -75,10 +80,10 @@ export function IntegrationsView() {
       const result = await adminPost<CredentialCheckResult>(`/api/admin/integration-profiles/${profile.id}/test`, { expectedVersion: appliedVersion, reason, ...(recipientEmail ? { recipientEmail } : {}) }, { "Idempotency-Key": key() });
       const tone = result.status === "passed" && result.version === appliedVersion ? "success" : result.status === "pending" ? "info" : result.status === "superseded" ? "warning" : "danger";
       const outcome = result.status === "passed" && result.version === appliedVersion ? "test succeeded" : "test failed";
-      toasts.push({ tone, message: `${toTitle(profile.id)} applied v${result.version} (${outcome}): ${TEST_MESSAGES[result.code] ?? "The credential check did not complete."}` });
+      toasts.push({ tone, message: `${toTitle(profile.id)} applied v${result.version} (${outcome}): ${testMessage(profile.id, result.code)}` });
       res.reload();
     } catch (error) {
-      const message = error instanceof ApiError && error.code && TEST_MESSAGES[error.code] ? TEST_MESSAGES[error.code] : "We couldn’t run the credential check. Please try again.";
+      const message = error instanceof ApiError && error.code && TEST_MESSAGES[error.code] ? testMessage(profile.id, error.code) : "We couldn’t run the credential check. Please try again.";
       toasts.push({ tone: "danger", message });
       if (keepDialogOnError) throw new Error(message);
     } finally {
@@ -97,7 +102,7 @@ export function IntegrationsView() {
             <div className="space-y-5">
               {!nd.replacementEnabled && <Notice tone="warning">Changing credentials is switched off. The tech team needs to add the server’s encryption key first.</Notice>}
               {nd.runtimeAvailable === false && <Notice tone="warning">Automatic application needs the server migration and updated API and worker processes. Contact your operator to finish the setup.</Notice>}
-              {!replace.allowed && <Notice>{replace.reason}</Notice>}
+              {!replace.allowed && replace.reason === "staff_permission_required" && <Notice>Your role can view these connected services but can’t change credentials. Ask an owner to make integration changes.</Notice>}
               <p className="text-xs leading-relaxed text-muted">Environment <span className="font-medium text-foreground/70">{nd.environment}</span> · activation applies automatically with a graceful restart · refreshes every 5s · applied credential checks available on supported services.</p>
               <div className="grid items-start gap-3 md:grid-cols-2">
                 {nd.items.map((i) => {
@@ -146,7 +151,7 @@ export function IntegrationsView() {
                         {!check.allowed && <p className="text-xs text-muted">An owner must run credential checks.</p>}
                         {i.credentialTest.latest && <div className="space-y-1 text-xs" role="status">
                           <div className="flex flex-wrap items-center gap-1.5"><Badge tone={!i.credentialTest.latest.isCurrent ? "warning" : i.credentialTest.latest.status === "passed" ? "success" : i.credentialTest.latest.status === "failed" ? "danger" : "info"}>{!i.credentialTest.latest.isCurrent ? "Older version" : toStatusLabel(i.credentialTest.latest.status)}</Badge><span className="text-muted">{`Tested API v${i.credentialTest.latest.version} · ${fmtUtc(i.credentialTest.latest.checkedAt)}`}</span></div>
-                          <p className="text-muted">{!i.credentialTest.latest.isCurrent ? "This result does not validate the current applied version." : TEST_MESSAGES[i.credentialTest.latest.code] ?? "No final result available."}</p>
+                          <p className="text-muted">{!i.credentialTest.latest.isCurrent ? "This result does not validate the current applied version." : testMessage(i.id, i.credentialTest.latest.code)}</p>
                         </div>}
                       </div>}
                     </div>}

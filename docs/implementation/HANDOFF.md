@@ -1,3 +1,10 @@
+## Current checkpoint (2026-11-29 — Admin integration timeout guidance)
+
+- **What was done (files + behavior):** `integrations-view.tsx` now gives WooCommerce API timeouts WooCommerce-specific guidance and retains SMTP-specific guidance for email timeouts. Existing integration controls and backend behavior are unchanged.
+- **Proof (command + result + revision):** Scoped ESLint, `pnpm run typecheck`, and `git diff --check` passed. No automated tests or browser interaction run.
+- **What is NOT done:** Hosted staging adoption and confirmation of the corrected message; the applied WooCommerce API check itself still times out and needs server/store connectivity diagnosis.
+- **Next action (task ID + files):** FE-ADM02 — publish the frontend change to staging, then re-open `/admin/integrations` and verify WooCommerce shows the provider-specific timeout message.
+
 
 ## 2026-11-20 — browser telemetry staging source verified
 
@@ -710,3 +717,39 @@ You can start consuming ready local contracts now. Core auth/capture/library cod
 - **Proof (command + result + revision):** Frontend commit `07db120` is on both staging remotes; Actions `45628408353` passed unit tests, build and typecheck. `git diff --check` passed for this tracker update. No browser acceptance.
 - **What is NOT done:** Authenticated UI interaction/hosted visual acceptance; no WooCommerce credentials or profile values changed.
 - **Next action (task ID + files):** FE-ADM02 — confirm the required mode selector in `/admin/integrations` when authenticated UI acceptance is requested.
+
+## 2026-11-27 — pending staff invites and resend cooldown
+- **What was done (files + behavior):** FE-ADM03: `admins-view.tsx` reads pending emails through the existing staff-authorized invites endpoint and renders a visible resend button with a per-invite 60-second countdown; invite tokens remain private.
+- **Proof (command + result + revision):** Local uncommitted source; `npm run typecheck` and `git diff --check` passed. No tests or browser automation run.
+- **What is NOT done:** Browser/hosted acceptance, commit, push or deployment.
+- **Next action (task ID + files):** FE-ADM03 — authenticated `/admin/admins` UI acceptance; inspect `src/components/admin/admins-view.tsx`.
+
+## 2026-11-27 — invite acceptance session routing
+- **What was done (files + behavior):** FE-ADM04: `service.ts` uses the invitee's standard session for `/admin/staff/invites/accept`; `admin-client.ts` explains invalid or stale links; accepted users continue to admin sign-in.
+- **Proof (command + result + revision):** Local uncommitted source; `npm run typecheck` and `git diff --check` passed. No invite was accepted or resent; no tests/browser automation run.
+- **What is NOT done:** Authenticated acceptance-flow verification and release publication.
+- **Next action (task ID + files):** FE-ADM04 — sign in as the verified invited account and try a fresh invite; `src/server/auth/service.ts`, `src/app/admin/accept-invite/client.tsx`.
+
+## 2026-11-27 — single-page admin invite onboarding
+- **What was done (files + behavior):** FE-ADM04: backend adds rate-limited token lookup with account existence for only the invite-bound email; the BFF keeps lookup narrowly public and acceptance on the normal session; `accept-invite/client.tsx` dynamically shows signup or sign-in, then verification, recovery, acceptance and admin sign-in on one page.
+- **Proof (command + result + revision):** Frontend `npm run typecheck` and `git diff --check` passed; backend `pnpm run preflight` passed with 179 OpenAPI paths. No test or browser run; no email, account or invite mutation.
+- **What is NOT done:** Authenticated end-to-end browser acceptance, commit, push or deployment.
+- **Next action (task ID + files):** FE-ADM04 — use a fresh test invitation in the authenticated browser; inspect frontend `accept-invite/client.tsx` and backend `admin.controller.ts`/`admin.service.ts`.
+
+## 2026-11-27 — release checkpoint after invite prerender fix
+- **What was done (files + behavior):** Kept `/admin/accept-invite` query-token handling beneath Suspense, fixing the initial production prerender failure without changing invitation behavior.
+- **Proof (command + result + revision):** Initial frontend Actions `46077813600` passed unit tests and failed at route prerender; repaired source passed local `pnpm run build`, `pnpm run typecheck`, the invite BFF test (11/11), and `git diff --check`.
+- **What is NOT done:** Fix commit/push and staging deployment pending; authenticated browser acceptance is still outstanding.
+- **Next action (task ID + files):** FE-ADM04 — publish the fix and confirm CI/deploy, then use a fresh staging invitation for authenticated acceptance testing.
+## Current checkpoint (2026-11-28 — authentication profile error detail)
+
+- **What was done (files + behavior):** `src/server/auth/service.ts` now returns a safe, actionable diagnostic when `/auth/login` or `/auth/register` succeeds but the subsequent `/account/me` lookup fails. It includes HTTP status, allowlisted backend code, and correlation reference; it never exposes the raw upstream body. `service.test.ts` covers both login and registration paths.
+- **Proof (command + result + revision):** Focused diagnostics tests passed 2/2; `pnpm run typecheck` and `git diff --check` passed. Staging API `/health` and `/ready` returned 200. No staging login/signup request was sent.
+- **What is NOT done:** The original response lacked an upstream correlation ID, so its exact cause cannot be recovered. The fix is local only; no commit, push, or deployment.
+- **Next action (task ID + files):** FE-A04 — publish after review, retry the failing staging flow, and investigate the fresh reference in backend logs.
+## 2026-11-29 — Pro checkout CTA and fail-closed guidance implemented locally
+
+- **What was done (files + behavior):** `/dashboard/plan` now enables only monthly Pro when the catalog says checkout is available, starts one idempotent checkout request, redirects only to trusted HTTPS Woo URLs, and explains provisioning/conflict errors with the correlation reference for support. Commerce client propagates safe server references. No Vercel configuration or deployment was changed.
+- **Proof (command + result + revision):** `pnpm test` 590/590, `pnpm run typecheck` PASS, `pnpm run build` PASS; touched-file ESLint zero errors (one pre-existing unused `PromoModal.current` warning); `git diff --check` PASS.
+- **What is NOT done:** No Vercel publication, staging API release, signed-in browser checkout, or Woo order/customer mutation.
+- **Next action (task ID + files):** After the paired API change is deployed and verified on staging, publish this frontend through the Vercel workflow and check with a disposable staging owner.

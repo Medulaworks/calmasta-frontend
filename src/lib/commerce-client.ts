@@ -43,6 +43,8 @@ export interface CatalogItem {
   is_subscription: boolean;
   /** False when the offer cannot be bought (e.g. Pro while subscriptions are unavailable). */
   checkoutEnabled: boolean;
+  /** True when explicit checkout will safely provision this verified owner's sandbox store customer. */
+  customerProvisioningAvailable?: boolean;
   /** Machine reason for checkoutEnabled === false, e.g. "subscriptions_unavailable". */
   reason: string | null;
   entitlementPolicy?: EntitlementPolicy | null;
@@ -106,7 +108,10 @@ async function req<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, { cache: "no-store", ...init, headers: merged });
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, body.error ?? "Failed", body.code);
+  if (!res.ok) {
+    const correlationId = typeof body.correlationId === "string" && /^[a-f0-9-]{36}$/i.test(body.correlationId) ? body.correlationId : undefined;
+    throw new ApiError(res.status, body.error ?? "Failed", body.code, correlationId);
+  }
   return body as T;
 }
 
@@ -161,6 +166,18 @@ export const createCheckout = (
     body: JSON.stringify({ sku, returnUrl }),
   });
 
+export interface CheckoutHandoff {
+  checkout_url: string;
+  token: string;
+  expires_at: string;
+}
+
+export const createCheckoutHandoff = (intentId: string) =>
+  req<CheckoutHandoff>(`/api/commerce/checkout/${encodeURIComponent(intentId)}/handoff`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+
 export const getCheckoutIntent = (id: string) =>
   req<CheckoutIntent>(`/api/commerce/checkout/${encodeURIComponent(id)}`);
 
@@ -192,11 +209,59 @@ export function isTrustedCheckoutUrl(
   });
 }
 
+/** Allow only the exact staging-configured WordPress POST handler. */
+export function isTrustedCheckoutHandoffUrl(
+  raw: string | null | undefined,
+  origins: readonly string[] | null | undefined,
+): boolean {
+  if (!raw || !origins || origins.length === 0) return false;
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== "https:" || url.username || url.password || url.hash
+    || !/^\/(?:[A-Za-z0-9._~-]+\/)*wp-admin\/admin-post\.php$/.test(url.pathname)
+    || url.searchParams.size !== 1
+    || url.searchParams.getAll("action").length !== 1
+    || url.searchParams.get("action") !== "calmasta_checkout_handoff") return false;
+  return origins.some((origin) => {
+    try {
+      return new URL(origin).origin === url.origin;
+    } catch {
+      return false;
+    }
+  });
+}
+
+/** Submit the short-lived handoff token in a same-tab POST body, never in a URL. */
+export function submitCheckoutHandoff(
+  url: string,
+  token: string,
+  doc: Pick<Document, "createElement" | "body"> = document,
+): void {
+  const form = doc.createElement("form");
+  form.method = "POST";
+  form.action = url;
+  form.target = "_self";
+  form.hidden = true;
+  const input = doc.createElement("input");
+  input.type = "hidden";
+  input.name = "token";
+  input.value = token;
+  form.appendChild(input);
+  doc.body.appendChild(form);
+  form.submit();
+}
+
 /** Actionable, non-technical guidance for a disabled offer or missing checkout URL. */
 export function checkoutUnavailableMessage(reason: string | null | undefined): string {
   switch (reason) {
     case "subscriptions_unavailable":
       return "Recurring subscriptions aren’t available yet. Extra-hour packs can still be bought below.";
+    case "subscription_gateway_unverified":
+      return "Pro subscriptions are not ready for checkout yet. Please contact support if this continues.";
     case "checkout_bridge_unavailable":
       return "Checkout isn’t connected yet. Your plan and usage are unchanged — please try again later.";
     case "busy":
@@ -204,6 +269,15 @@ export function checkoutUnavailableMessage(reason: string | null | undefined): s
       return "The store is busy. Please try again — you won’t be charged twice for the same attempt.";
     case "unknown_sku":
       return "That offer is no longer available. Please choose another pack.";
+    case "workspace_owner_required":
+      return "Only the workspace owner can start checkout.";
+    case "email_not_verified":
+      return "Verify your account email before starting checkout.";
+    case "woo_customer_link_required":
+      return "The store account is not ready for checkout. Please contact support.";
+    case "woo_customer_provisioning_pending":
+    case "woo_customer_provisioning_unavailable":
+      return "We couldn’t confirm your store account, so checkout was not started. Please try again or contact support.";
     default:
       return "This offer is not available right now. Your plan and usage are unchanged.";
   }
