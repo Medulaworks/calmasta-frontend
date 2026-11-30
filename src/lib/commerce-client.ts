@@ -175,6 +175,7 @@ export interface CheckoutHandoff {
 export const createCheckoutHandoff = (intentId: string) =>
   req<CheckoutHandoff>(`/api/commerce/checkout/${encodeURIComponent(intentId)}/handoff`, {
     method: "POST",
+    body: JSON.stringify({}),
   });
 
 export const getCheckoutIntent = (id: string) =>
@@ -221,7 +222,7 @@ export function isTrustedCheckoutHandoffUrl(
     return false;
   }
   if (url.protocol !== "https:" || url.username || url.password || url.hash
-    || url.pathname !== "/wp-admin/admin-post.php"
+    || !/^\/(?:[A-Za-z0-9._~-]+\/)*wp-admin\/admin-post\.php$/.test(url.pathname)
     || url.searchParams.size !== 1
     || url.searchParams.getAll("action").length !== 1
     || url.searchParams.get("action") !== "calmasta_checkout_handoff") return false;

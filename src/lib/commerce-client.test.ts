@@ -4,6 +4,7 @@ import {
   checkoutUnavailableMessage,
   commerceRequest,
   createCheckout,
+  createCheckoutHandoff,
   getCatalog,
   getCheckoutIntent,
   getPortal,
@@ -76,6 +77,14 @@ it("reuses a caller-supplied idempotency key for retries of the same attempt", a
   );
   expect(keys).toEqual(["stable-key-1", "stable-key-1"]);
   expect(newIdempotencyKey()).not.toBe(newIdempotencyKey());
+});
+
+it("posts an empty JSON object through the authenticated BFF when requesting a handoff", async () => {
+  setup();
+  fetcher.mockResolvedValue(json({ checkout_url: "https://shop.example.test/wp-admin/admin-post.php?action=calmasta_checkout_handoff", token: "signed", expires_at: "2026-11-30T12:00:00Z" }));
+  await createCheckoutHandoff("intent-1");
+  expect(fetcher.mock.calls[0][0]).toBe("/api/commerce/checkout/intent-1/handoff");
+  expect(fetcher.mock.calls[0][1]).toMatchObject({ method: "POST", body: "{}" });
 });
 
 it("propagates backend error codes without inventing success", async () => {

@@ -39,7 +39,7 @@ it("posts an explicit Pro checkout and redirects only to the approved HTTPS stor
   expect(result).toMatchObject({ redirected: true });
   expect(navigate).toHaveBeenCalledWith("https://shop.example.test/wp-admin/admin-post.php?action=calmasta_checkout_handoff", "signed-token");
   expect(fetch).toHaveBeenCalledWith("/api/commerce/checkout", expect.objectContaining({ method: "POST" }));
-  expect(fetch).toHaveBeenCalledWith("/api/commerce/checkout/intent/handoff", expect.objectContaining({ method: "POST" }));
+  expect(fetch).toHaveBeenCalledWith("/api/commerce/checkout/intent/handoff", expect.objectContaining({ method: "POST", body: "{}" }));
 });
 
 it("reuses the same idempotency key when the same checkout attempt is retried", async () => {
@@ -73,6 +73,7 @@ it("posts the signed token in a same-tab form and rejects handoff URLs with extr
   const doc = { createElement: vi.fn((tag: string) => tag === "form" ? form : input), body: { appendChild: vi.fn() } } as unknown as Document;
   const { submitCheckoutHandoff, isTrustedCheckoutHandoffUrl } = await import("@/lib/commerce-client");
   expect(isTrustedCheckoutHandoffUrl("https://shop.example.test/wp-admin/admin-post.php?action=calmasta_checkout_handoff", ["https://shop.example.test"])).toBe(true);
+  expect(isTrustedCheckoutHandoffUrl("https://shop.example.test/wordpress/wp-admin/admin-post.php?action=calmasta_checkout_handoff", ["https://shop.example.test"])).toBe(true);
   expect(isTrustedCheckoutHandoffUrl("https://shop.example.test/wp-admin/admin-post.php?action=calmasta_checkout_handoff&next=https://evil.test", ["https://shop.example.test"])).toBe(false);
   submitCheckoutHandoff("https://shop.example.test/wp-admin/admin-post.php?action=calmasta_checkout_handoff", "secret-token", doc);
   expect(form).toMatchObject({ method: "POST", action: "https://shop.example.test/wp-admin/admin-post.php?action=calmasta_checkout_handoff", target: "_self" });
