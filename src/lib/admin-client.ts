@@ -37,6 +37,8 @@ export const adminPost = <T = { ok: true }>(url: string, body: unknown, headers?
   adminFetch<T>(url, { method: "POST", headers: { "Content-Type": "application/json", ...(headers ?? {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
 export const adminPatch = <T = { ok: true }>(url: string, body: unknown, headers?: Record<string,string>): Promise<T> =>
   adminFetch<T>(url, { method: "PATCH", headers: { "Content-Type": "application/json", ...(headers ?? {}) }, body: JSON.stringify(body) });
+export const adminPut = <T = { ok: true }>(url: string, body: unknown, headers?: Record<string,string>): Promise<T> =>
+  adminFetch<T>(url, { method: "PUT", headers: { "Content-Type": "application/json", ...(headers ?? {}) }, body: JSON.stringify(body) });
 
 /** Staff-facing times are always shown in UTC and say so, so nobody has to guess the zone. */
 export const fmtUtc = (v: string | Date | null | undefined) => {

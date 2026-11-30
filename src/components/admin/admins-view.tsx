@@ -32,6 +32,17 @@ export function AdminsView() {
   const [removing, setRemoving] = useState<Member | null>(null);
   const [cancelling, setCancelling] = useState<Invite | null>(null);
 
+  async function copyLink(i: Invite) {
+    try {
+      const res = await adminPost<{ url: string }>(`/api/admin/staff/invites/${i.id}/copy-link`, { reason: "Copy invite link for manual sending" }, { "Idempotency-Key": key() });
+      await navigator.clipboard.writeText(res.url);
+      toasts.push({ tone: "success", message: `Invite link copied. The old emailed link no longer works.` });
+      invitesRes.reload();
+    } catch (err) {
+      toasts.push({ tone: "danger", message: err instanceof Error ? err.message : "Couldn’t copy the link." });
+    }
+  }
+
   async function resend(i: Invite) {
     try {
       await adminPost(`/api/admin/staff/invites/${i.id}/resend`, { reason: "Resend staff invite" }, { "Idempotency-Key": key() });
@@ -107,6 +118,7 @@ export function AdminsView() {
                           <Td wide className="whitespace-nowrap text-muted">{fmtUtc(i.expiresAt)}</Td>
                           <Td className="whitespace-nowrap">
                             <div className="flex items-center justify-end gap-2">
+                              <Button variant="secondary" size="sm" disabled={!can.allowed} title={!can.allowed ? can.reason ?? undefined : "Generates a fresh link and invalidates the emailed one"} onClick={() => void copyLink(i)}>Copy link</Button>
                               <ResendInviteButton invite={i} allowed={can.allowed} reason={can.reason} onResend={() => void resend(i)} />
                               <RowMenu label={`Actions for the invite to ${i.email}`} items={inviteMenu(i)} />
                             </div>

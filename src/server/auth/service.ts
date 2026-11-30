@@ -204,7 +204,7 @@ export class AuthService {
     try {
       if (!["GET", "POST", "PATCH", "PUT", "DELETE"].includes(request.method)) throw new HttpError(405, "Method not allowed");
       if (request.method !== "GET") this.checkOrigin(request);
-      const allowed = new Set(["uploads", "jobs", "usage", "account", "dashboard", "captures", "documents", "library", "calendar", "booking", "commerce", "plan", "admin", "notifications", "public", "shared-notes"]);
+      const allowed = new Set(["uploads", "jobs", "usage", "account", "dashboard", "captures", "documents", "library", "calendar", "booking", "commerce", "plan", "admin", "notifications", "public", "shared-notes", "support"]);
       if (!allowed.has(segments[0]) || segments.some(s => !/^[A-Za-z0-9_-]+$/.test(s))) throw new HttpError(404, "API route not found");
       const isPublicRoute = segments[0] === "public";
       const isAdminRoute = segments[0] === "admin";
@@ -220,7 +220,8 @@ export class AuthService {
       const bodylessInsight = request.method === "POST" && segments.length === 3 && segments[0] === "captures" && ["recap", "questions"].includes(segments[2]);
       if (bodylessInsight) await assertEmptyBody(request);
       const realtimeTicket=request.method==="POST"&&segments.length===3&&segments[0]==="account"&&segments[1]==="realtime"&&segments[2]==="ticket";
-      const input = request.method === "GET" || bodylessInsight || request.method === "DELETE" && !request.body ? undefined : await readJson(request,transcriptImport||transcriptEdit?8388608:16384);
+      const supportTicket=request.method==="POST"&&segments.length===2&&segments[0]==="support"&&segments[1]==="tickets";
+      const input = request.method === "GET" || bodylessInsight || request.method === "DELETE" && !request.body ? undefined : await readJson(request,transcriptImport||transcriptEdit||supportTicket?8388608:16384);
       const body = realtimeTicket ? {origin:this.config.appOrigin} : input;
       const url = new URL(request.url);
       const pathAndQuery = "/" + segments.map(encodeURIComponent).join("/") + url.search;
