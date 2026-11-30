@@ -166,6 +166,18 @@ export const createCheckout = (
     body: JSON.stringify({ sku, returnUrl }),
   });
 
+export interface CheckoutHandoff {
+  checkout_url: string;
+  token: string;
+  expires_at: string;
+}
+
+export const createCheckoutHandoff = (intentId: string) =>
+  req<CheckoutHandoff>(`/api/commerce/checkout/${encodeURIComponent(intentId)}/handoff`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+
 export const getCheckoutIntent = (id: string) =>
   req<CheckoutIntent>(`/api/commerce/checkout/${encodeURIComponent(id)}`);
 
@@ -195,6 +207,52 @@ export function isTrustedCheckoutUrl(
       return false;
     }
   });
+}
+
+/** Allow only the exact staging-configured WordPress POST handler. */
+export function isTrustedCheckoutHandoffUrl(
+  raw: string | null | undefined,
+  origins: readonly string[] | null | undefined,
+): boolean {
+  if (!raw || !origins || origins.length === 0) return false;
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== "https:" || url.username || url.password || url.hash
+    || !/^\/(?:[A-Za-z0-9._~-]+\/)*wp-admin\/admin-post\.php$/.test(url.pathname)
+    || url.searchParams.size !== 1
+    || url.searchParams.getAll("action").length !== 1
+    || url.searchParams.get("action") !== "calmasta_checkout_handoff") return false;
+  return origins.some((origin) => {
+    try {
+      return new URL(origin).origin === url.origin;
+    } catch {
+      return false;
+    }
+  });
+}
+
+/** Submit the short-lived handoff token in a same-tab POST body, never in a URL. */
+export function submitCheckoutHandoff(
+  url: string,
+  token: string,
+  doc: Pick<Document, "createElement" | "body"> = document,
+): void {
+  const form = doc.createElement("form");
+  form.method = "POST";
+  form.action = url;
+  form.target = "_self";
+  form.hidden = true;
+  const input = doc.createElement("input");
+  input.type = "hidden";
+  input.name = "token";
+  input.value = token;
+  form.appendChild(input);
+  doc.body.appendChild(form);
+  form.submit();
 }
 
 /** Actionable, non-technical guidance for a disabled offer or missing checkout URL. */
