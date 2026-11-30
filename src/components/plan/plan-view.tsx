@@ -14,7 +14,7 @@ import { PLAN_LABEL, type PaidPlanId, isPaidPlan } from "@/lib/plan-types";
 import { annualPrice, formatPrice, yearlyTotal } from "@/lib/pricing";
 import { formatMinutes } from "@/lib/status";
 import { ApiError } from "@/lib/upload-client";
-import { CHECKOUT_RETURN_PATH, checkoutUnavailableMessage, createCheckout, getCatalog, isTrustedCheckoutUrl, purchaseKeyStore, type CatalogItem } from "@/lib/commerce-client";
+import { CHECKOUT_RETURN_PATH, checkoutUnavailableMessage, createCheckout, createCheckoutHandoff, getCatalog, isTrustedCheckoutHandoffUrl, purchaseKeyStore, submitCheckoutHandoff, type CatalogItem } from "@/lib/commerce-client";
 
 type Billing = "monthly" | "annual";
 
@@ -30,12 +30,15 @@ export function proCheckoutState(offer: CatalogItem | undefined, billing: Billin
 export async function runProCheckout(
   keys: ReturnType<typeof purchaseKeyStore>,
   origins: readonly string[],
-  navigate: (url: string) => void,
+  navigate: (url: string, token: string) => void,
 ): Promise<{ redirected: true } | { redirected: false; message: string }> {
   const result = await createCheckout("calmasta-plan-pro", CHECKOUT_RETURN_PATH, keys.keyFor("calmasta-plan-pro"));
   if (!result.checkout_url) return { redirected: false, message: result.reason ? checkoutUnavailableMessage(result.reason) : "The store hasn’t provided a checkout page. Nothing was charged — please contact support." };
-  if (!isTrustedCheckoutUrl(result.checkout_url, result.checkoutOrigins ?? origins)) return { redirected: false, message: "The store returned an unapproved checkout destination, so we stayed here. Nothing was charged — please contact support." };
-  navigate(result.checkout_url);
+  const allowedOrigins = result.checkoutOrigins ?? origins;
+  if (!isTrustedCheckoutHandoffUrl(result.checkout_url, allowedOrigins)) return { redirected: false, message: "The store returned an unapproved checkout destination, so we stayed here. Nothing was charged — please contact support." };
+  const handoff = await createCheckoutHandoff(result.id);
+  if (handoff.checkout_url !== result.checkout_url || !handoff.token || !isTrustedCheckoutHandoffUrl(handoff.checkout_url, allowedOrigins)) return { redirected: false, message: "We couldn’t verify the secure checkout handoff, so we stayed here. Nothing was charged — please try again." };
+  navigate(handoff.checkout_url, handoff.token);
   return { redirected: true };
 }
 
@@ -239,7 +242,7 @@ export function PlanView() {
     setCheckoutError(null);
     setCheckoutMessage(null);
     try {
-      const result = await runProCheckout(checkoutKeys.current, catalog.data?.checkoutOrigins ?? [], (url) => window.location.assign(url));
+      const result = await runProCheckout(checkoutKeys.current, catalog.data?.checkoutOrigins ?? [], (url, token) => submitCheckoutHandoff(url, token));
       if (!result.redirected) setCheckoutMessage(result.message);
     } catch (e) {
       if (e instanceof ApiError && ([400, 404].includes(e.status) || e.status === 409 && e.code === "idempotency_conflict")) checkoutKeys.current.rotate("calmasta-plan-pro");
