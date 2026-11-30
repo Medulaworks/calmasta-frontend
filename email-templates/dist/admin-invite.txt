@@ -1,0 +1,14 @@
+YOU’VE BEEN INVITED
+
+Hi, {{inviter_name}} has invited you to help run Joobah as an {{role}}.
+
+Accept the invite: {{action_url}}
+
+This invite works for 48 hours and can only be used once.
+
+If you weren’t expecting this, ignore this email. No account is created until you accept.
+
+--
+Joobah
+Help: {{support_email}}
+Privacy: {{app_url}}/privacy-policy

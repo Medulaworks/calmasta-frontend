@@ -1,0 +1,16 @@
+YOUR NOTES ARE READY
+
+Hi {{first_name}}, Joobah has finished your notes for {{meeting_title}}.
+
+Meeting: {{meeting_title}}
+When: {{meeting_date}}
+Length: {{meeting_length}}
+
+Read your notes: {{action_url}}
+
+You can turn these emails off any time in Settings.
+
+--
+Joobah
+Help: {{support_email}}
+Privacy: {{app_url}}/privacy-policy

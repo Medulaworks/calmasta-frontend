@@ -1,0 +1,16 @@
+WELCOME TO JOOBAH, {{FIRST_NAME}}
+
+Your account is ready. Joobah listens to your meetings and recordings, then gives you clear notes and next steps, so you can pay attention to the people in the room.
+
+- Record your voice. Say what is on your mind and get tidy notes.
+- Send Joobah to a meeting. Paste a Meet, Teams or Zoom link and it joins and takes notes.
+- Upload a recording. Drop in an audio file you already have.
+
+Open Joobah: {{app_url}}/dashboard
+
+Your free plan includes {{free_hours}} hours each month.
+
+--
+Joobah
+Help: {{support_email}}
+Privacy: {{app_url}}/privacy-policy

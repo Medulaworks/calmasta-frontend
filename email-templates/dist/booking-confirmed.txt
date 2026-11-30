@@ -1,0 +1,17 @@
+YOU’RE BOOKED
+
+Hi {{guest_name}}, your meeting with {{host_name}} is confirmed.
+
+What: {{meeting_title}}
+When: {{meeting_date}}, {{meeting_time}} ({{time_zone}})
+Length: {{duration}} minutes
+Where: {{location_url}}
+
+Add to calendar: {{calendar_url}}
+
+Need to change the time or cancel? Manage this booking ({{manage_url}}). Keep this email, because the link is how you make changes.
+
+--
+Joobah
+Help: {{support_email}}
+Privacy: {{app_url}}/privacy-policy
