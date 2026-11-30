@@ -99,7 +99,7 @@ const sections = [
     paragraphs: [
       "You can choose whether to connect supported services, request a recording or submit content for processing. You can also review available account settings and permissions granted through your Google or Microsoft account. Disconnecting a service does not necessarily remove information already processed or stored.",
       "Depending on the law that applies to you, your rights may include access to your personal information, correction, deletion, a portable copy, restriction of processing, an objection to certain uses or withdrawal of consent where processing relies on consent. Some requests are subject to conditions or exceptions.",
-      "Send privacy requests to info@myjooba.com. Describe what you would like us to review and include the email address associated with your account. We may ask for proportionate information to verify your identity. Where applicable, you may also raise a concern with the relevant data-protection authority.",
+      "Send privacy requests to info@joobah.com. Describe what you would like us to review and include the email address associated with your account. We may ask for proportionate information to verify your identity. Where applicable, you may also raise a concern with the relevant data-protection authority.",
     ],
   },
   {
@@ -144,7 +144,7 @@ export default function PrivacyPolicyPage() {
           ))}
           <section id="contact" className="scroll-mt-8 py-7">
             <h2 className="text-xl font-semibold tracking-tight">Contact Joobah</h2>
-            <p className="mt-3 text-sm leading-7 text-muted">For privacy questions, account-information requests or concerns about a recording, email <a href="mailto:info@myjooba.com" className="font-medium text-foreground underline underline-offset-4">info@myjooba.com</a>. Please include enough context to identify your request without attaching confidential recordings or authentication details.</p>
+            <p className="mt-3 text-sm leading-7 text-muted">For privacy questions, account-information requests or concerns about a recording, email <a href="mailto:info@joobah.com" className="font-medium text-foreground underline underline-offset-4">info@joobah.com</a>. Please include enough context to identify your request without attaching confidential recordings or authentication details.</p>
           </section>
         </div>
       </main>
