@@ -61,7 +61,7 @@ export function usePaged<I, P extends { nextCursor: string | null }>(url: string
     setMore(true);
     try {
       const page = await adminGet<P>(`${url}${url.includes("?") ? "&" : "?"}cursor=${encodeURIComponent(current.cursor)}`);
-      setLoaded((cur) => (cur && cur.url === url ? { ...cur, rows: [...cur.rows, ...pickRef.current(page)], cursor: page.nextCursor } : cur));
+      setLoaded((cur) => (cur && cur.url === url ? { ...cur, rows: [...cur.rows, ...pickRef.current(page)], cursor: page.nextCursor, message: "" } : cur));
     } catch (err) {
       setLoaded((cur) => (cur ? { ...cur, message: err instanceof Error ? err.message : "Couldn’t load more." } : cur));
     } finally {

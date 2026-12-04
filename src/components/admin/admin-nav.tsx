@@ -58,6 +58,7 @@ export const SECTIONS = [
       { href: `${A}/settings`, label: "Limits and switches", hint: "Recording, uploads, sharing, AI" },
       { href: `${A}/integrations`, label: "Connected services", hint: "Meeting bot, storage, email" },
       { href: `${A}/emails`, label: "Email templates", hint: "Subjects, body copy, and button text" },
+      { href: `${A}/emails/deliveries`, label: "Email deliveries", hint: "Sent and failed email outcomes" },
     ],
   },
   {

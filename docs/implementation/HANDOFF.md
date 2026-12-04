@@ -1,3 +1,10 @@
+## Current checkpoint (2026-12-04 — Admin email delivery log)
+
+- **What was done (files + behavior):** FE-ADM05 adds Settings → Email deliveries with owner capability gating, SMTP status/type/date/recipient filters, pagination, default recipient masking, and explicit owner-only recipient reveal.
+- **Proof (command + result + revision):** API preflight and disposable-DB suite passed (722/722); focused frontend tests passed 3/3; typecheck and scoped ESLint passed. The full frontend suite passed 597/597 against the clean staging candidate. Independent review findings were resolved. No browser automation.
+- **What is NOT done:** Staging workflow/deployment and hosted acceptance.
+- **Next action (task ID + files):** FE-ADM05 — merge the paired API/frontend changes to staging, then verify staging health/readiness and the page.
+
 ## Current checkpoint (2026-11-29 — Admin integration timeout guidance)
 
 - **What was done (files + behavior):** `integrations-view.tsx` now gives WooCommerce API timeouts WooCommerce-specific guidance and retains SMTP-specific guidance for email timeouts. Existing integration controls and backend behavior are unchanged.
@@ -753,3 +760,17 @@ You can start consuming ready local contracts now. Core auth/capture/library cod
 - **Proof (command + result + revision):** `pnpm test` 590/590, `pnpm run typecheck` PASS, `pnpm run build` PASS; touched-file ESLint zero errors (one pre-existing unused `PromoModal.current` warning); `git diff --check` PASS.
 - **What is NOT done:** No Vercel publication, staging API release, signed-in browser checkout, or Woo order/customer mutation.
 - **Next action (task ID + files):** After the paired API change is deployed and verified on staging, publish this frontend through the Vercel workflow and check with a disposable staging owner.
+
+## 2026-12-03 — dynamic plan catalog admin
+
+- **What was done (files + behavior):** FE-PLAN01 adds dedicated create/edit pages for the versioned plan catalog, full supported term fields, scoped product mapping controls, and a persistent checkout-boundary notice. `/admin/plans` no longer exposes the legacy plan-card editor as a competing source; separate annual discount and pack controls remain. Current `/dashboard/plan` checkout code is untouched.
+- **Proof (command + result + revision):** Next.js production build passed; Vitest passed 594/594 tests across 91 files; typecheck, changed-file ESLint, and diff checks passed. The paired API full isolated suite passed 717/717 with preflight and OpenAPI checks clean.
+- **What is NOT done:** No hosted browser acceptance, API migration deployment, Woo product creation, Woo/WordPress configuration, commit, push, or deployment. The catalog mapping is intentionally not connected to checkout.
+- **Next action (task ID + files):** FE-PLAN01 — review the paired diff; staging rollout still needs separate authorization.
+
+## 2026-12-04 — plan editor feedback, feature bullets and payment dialog
+
+- **What was done (files + behavior):** FE-PLAN01 follow-up: the plan editor uses the shared sound-enabled toast for create/version save and Woo mapping save/remove outcomes. Customer plan cards read configured feature bullets from `GET /plan`, falling back to existing copy when the catalog has no bullets. Payment return success now opens an accessible dialog. Checkout actions are unchanged.
+- **Proof (command + result + revision):** `pnpm run typecheck` and `git diff --check` passed. No tests or browser acceptance run for this follow-up.
+- **What is NOT done:** Changes remain local and are not deployed; authenticated staging display still needs verification.
+- **Next action (task ID + files):** FE-PLAN01 — publish through the frontend staging workflow after review; verify toasts, configured bullets and payment dialog in staging.

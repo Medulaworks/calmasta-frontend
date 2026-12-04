@@ -1,3 +1,11 @@
+## 2026-12-04 — Admin email delivery log
+
+- **Status:** FE-ADM05 IMPLEMENTED locally; PARTIALLY_TESTED.
+- **What was done:** Added the admin delivery log page with filters, pagination, default address masking and owner-only reveal through the existing same-origin BFF.
+- **Proof:** API preflight and disposable-DB suite passed (722/722); focused frontend tests 3/3, typecheck, scoped ESLint, and diff checks passed. Full frontend suite passed 597/597 against the clean staging candidate.
+- **What is NOT done:** Staging workflow/deployment and hosted acceptance.
+- **Next action:** FE-ADM05 — merge to staging and verify the paired API migration/route and frontend page.
+
 ## 2026-11-27 — Admin viewer access and invitation usability
 
 - **Status:** IMPLEMENTED locally; PARTIALLY_TESTED.
@@ -659,3 +667,4 @@ Internal authentication supersedes hosted-provider setup for FE-A01–FE-A04. Lo
 - **Proof:** Focused diagnostics tests 2/2, `pnpm run typecheck`, and `git diff --check` passed. Staging `/health` and `/ready` returned 200; no account-flow request was made.
 - **What is NOT done:** The original staging error cannot be reconstructed; deploy and retry are needed to capture a fresh correlation reference and identify the backend root cause.
 - **Next action:** FE-A04 — publish through the approved release process, retry staging auth, then inspect backend logs by correlation reference.
+| FE-PLAN01 | BILLING | Versioned plan catalog, customer-visible feature bullets, sound-enabled admin action feedback, and a payment-success dialog; checkout actions remain unchanged | IMPLEMENTED | PARTIALLY_TESTED |
