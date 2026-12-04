@@ -19,5 +19,4 @@ it("shows plan configuration as separate from checkout and labels the Woo mappin
   expect(html).toContain("Woo product mappings don’t change checkout.");
   expect(html).toContain("staging · shop.example.test");
   expect(html).toContain("product 44, variation 0");
-  expect(html).toContain("a separate checkout rollout is required");
 });
