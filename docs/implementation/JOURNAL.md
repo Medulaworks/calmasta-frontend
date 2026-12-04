@@ -687,3 +687,9 @@ Next action: OTEL-09/OPERATIONS — operator provisions fixture capture/cookie a
 - **Proof (command + result + revision):** Scoped ESLint, `pnpm run typecheck`, and `git diff --check` passed. No tests or browser interaction run.
 - **What is NOT done:** Hosted adoption and confirmation remain pending; WooCommerce API connectivity still times out.
 - **Next action (task ID + files):** FE-ADM02 — publish and verify the `/admin/integrations` timeout message; diagnose WooCommerce API reachability separately.
+
+## 2026-12-03 — dynamic plan catalog admin
+- **What was done (files + behavior):** FE-PLAN01 adds dedicated plan create/edit routes, catalog term and mapping forms, explicit checkout-safety copy, and removes the legacy plan editor from the admin list. Annual discount and pack controls remain available.
+- **Proof (command + result + revision):** Next production build passed; full Vitest suite passed 594/594 across 91 files; typecheck, changed-file ESLint and `git diff --check` passed.
+- **What is NOT done:** No hosted/browser acceptance or API migration deployment; no Woo/WordPress or customer checkout changes.
+- **Next action (task ID + files):** FE-PLAN01 — review the paired backend/API migration result before any separate staging publication.

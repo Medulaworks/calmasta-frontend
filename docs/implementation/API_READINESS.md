@@ -21,6 +21,12 @@ Every READY_LOCAL row below is checked against backend OpenAPI and controller wi
 | GET | `/library/search` | `GET /api/library/search` | Cursor, q/type/status/from/to/limit; English full-text |
 | GET | `/library/captures/{id}` | `GET /api/library/captures/:id` | Current persisted transcript/version/speakers; survives raw expiry |
 | PATCH | `/library/captures/{id}/transcript` | `PATCH /api/library/captures/:id/transcript` | Editor baseVersion→expectedVersion; exact retries and 409 |
+| GET | `/admin/billing/plans` | `GET /api/admin/billing/plans` | Existing staff session; read-only versioned plan catalog |
+| POST | `/admin/billing/plans` | `POST /api/admin/billing/plans` | settings_edit; create versioned plan template |
+| PATCH | `/admin/billing/plans/{id}` | `PATCH /api/admin/billing/plans/:id` | settings_edit; creates a new version and audits the reason |
+| GET | `/admin/billing/woo-plan-mappings` | `GET /api/admin/billing/woo-plan-mappings` | Returns only the active API environment/store scope |
+| PUT | `/admin/billing/plans/{id}/woo-mapping` | `PUT /api/admin/billing/plans/:id/woo-mapping` | settings_edit; audited mapping; does not enable checkout |
+| DELETE | `/admin/billing/plans/{id}/woo-mapping` | `DELETE /api/admin/billing/plans/:id/woo-mapping` | settings_edit; reason and idempotency key; does not alter checkout mapping |
 
 The GET /transcripts/{captureId} alias also exists in Nest but `transcripts` is not in the BFF proxy allowlist; use library detail unless deliberately extending and testing the gateway. /health, /ready, /implementation and /implementation/data are operational/read-only routes, not browser product data. /webhooks/recall and /webhooks/assemblyai are provider-to-server callbacks, never browser consumers. Billing reconciliation is CLI-only.
 

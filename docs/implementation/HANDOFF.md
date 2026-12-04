@@ -753,3 +753,10 @@ You can start consuming ready local contracts now. Core auth/capture/library cod
 - **Proof (command + result + revision):** `pnpm test` 590/590, `pnpm run typecheck` PASS, `pnpm run build` PASS; touched-file ESLint zero errors (one pre-existing unused `PromoModal.current` warning); `git diff --check` PASS.
 - **What is NOT done:** No Vercel publication, staging API release, signed-in browser checkout, or Woo order/customer mutation.
 - **Next action (task ID + files):** After the paired API change is deployed and verified on staging, publish this frontend through the Vercel workflow and check with a disposable staging owner.
+
+## 2026-12-03 — dynamic plan catalog admin
+
+- **What was done (files + behavior):** FE-PLAN01 adds dedicated create/edit pages for the versioned plan catalog, full supported term fields, scoped product mapping controls, and a persistent checkout-boundary notice. `/admin/plans` no longer exposes the legacy plan-card editor as a competing source; separate annual discount and pack controls remain. Current `/dashboard/plan` checkout code is untouched.
+- **Proof (command + result + revision):** Next.js production build passed; Vitest passed 594/594 tests across 91 files; typecheck, changed-file ESLint, and diff checks passed. The paired API full isolated suite passed 717/717 with preflight and OpenAPI checks clean.
+- **What is NOT done:** No hosted browser acceptance, API migration deployment, Woo product creation, Woo/WordPress configuration, commit, push, or deployment. The catalog mapping is intentionally not connected to checkout.
+- **Next action (task ID + files):** FE-PLAN01 — review the paired diff; staging rollout still needs separate authorization.

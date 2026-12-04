@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { adminGet, adminPost, adminPatch } from "./admin-client";
+import { adminDelete, adminGet, adminPost, adminPatch } from "./admin-client";
 import { capability } from "./admin-capabilities";
 import { SECTIONS, sectionFor } from "../components/admin/admin-nav";
 afterEach(()=>vi.unstubAllGlobals());
@@ -9,6 +9,11 @@ it("staff API failures remain server-authoritative without fabricating success",
   await expect(operation()).rejects.toMatchObject({status:403,code:"forbidden"});
  }
  expect(fetcher).toHaveBeenCalledTimes(3);
+});
+it("sends staff deletion through same-origin admin proxy with the audit reason",async()=>{
+ const fetcher=vi.fn().mockImplementation(async()=>Response.json({planId:"team",removed:true}));vi.stubGlobal("fetch",fetcher);
+ await expect(adminDelete("/api/admin/billing/plans/team/woo-mapping",{reason:"Remove stale mapping"},{"Idempotency-Key":"mapping-delete-0001"})).resolves.toEqual({planId:"team",removed:true});
+ expect(fetcher).toHaveBeenCalledWith("/api/admin/billing/plans/team/woo-mapping",expect.objectContaining({method:"DELETE",credentials:"same-origin",headers:{"Content-Type":"application/json","Idempotency-Key":"mapping-delete-0001"},body:JSON.stringify({reason:"Remove stale mapping"})}));
 });
 
 it("keeps all unimplemented admin capabilities disabled",()=>{
