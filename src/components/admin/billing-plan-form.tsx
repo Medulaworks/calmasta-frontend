@@ -111,7 +111,7 @@ export function BillingPlanForm({ planId }: Props) {
   if (loading) return <Card><p className="p-5 text-sm text-muted">Loading plan…</p></Card>;
   if (error && planId && !plan) return <Card><p role="alert" className="p-5 text-sm text-danger">{error}</p></Card>;
   return <div className="space-y-5">
-    <aside role="note" className="rounded-xl border border-warning/30 bg-warning/5 p-4 text-sm"><strong>Checkout protection:</strong> changes here configure the admin catalog and mapping. They do not change the customer plan page or enable Woo checkout. The existing `/plan/catalog` API reads this catalog, but the current frontend does not consume it. Existing approved Pro and pack checkout remains on its current configuration.</aside>
+    <aside role="note" className="rounded-xl border border-warning/30 bg-warning/5 p-4 text-sm">These settings won’t change what customers see or can buy yet.</aside>
     {notice && <p role="status" className="text-sm text-success">{notice}</p>}
     {error && <p role="alert" className="text-sm text-danger">{error}</p>}
     <Card><div className="space-y-6 p-5">
