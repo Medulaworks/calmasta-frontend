@@ -694,8 +694,14 @@ Next action: OTEL-09/OPERATIONS — operator provisions fixture capture/cookie a
 - **What is NOT done:** No hosted/browser acceptance or API migration deployment; no Woo/WordPress or customer checkout changes.
 - **Next action (task ID + files):** FE-PLAN01 — review the paired backend/API migration result before any separate staging publication.
 
+## 2026-12-04 — plan editor feedback, feature bullets and payment dialog
+- **What was done:** Plan editor results use the shared sound-enabled toast; customer cards read catalog feature bullets; payment success opens an accessible dialog.
+- **Proof:** `pnpm run typecheck` and `git diff --check` passed; no tests or browser acceptance run.
+- **What is NOT done:** Local changes only; no commit, push or staging deployment.
+- **Next action:** FE-PLAN01 — review, publish, and verify admin feedback, plan bullets and payment dialog in staging.
+
 ## 2026-12-04 — email delivery log UI
-- **What was done:** FE-ADM05 added owner-gated delivery history with filters, pagination, recipient masking, and explicit reveal.
-- **Proof:** API full suite 722/722 and preflight passed; frontend full suite 597/597, typecheck, and scoped ESLint passed.
-- **What is NOT done:** Staging workflow/deployment and hosted acceptance.
-- **Next action:** FE-ADM05 — merge paired changes to staging, then verify health/readiness and the admin page.
+- **What was done:** FE-ADM05 added owner-gated delivery history page, filters and masked recipients.
+- **Proof:** typecheck + scoped ESLint passed; no browser acceptance.
+- **What is NOT done:** Full suite/review/deployment/hosted acceptance.
+- **Next action:** FE-ADM05 — verify paired API/UI changes before any release.

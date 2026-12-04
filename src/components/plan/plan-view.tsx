@@ -260,6 +260,13 @@ export function PlanView() {
   const freeH = formatNullableMinutes(plan.freeAllowanceMinutes);
   const proH = formatNullableMinutes(plan.proAllowanceMinutes);
   const businessH = formatNullableMinutes(plan.businessAllowanceMinutes);
+  const planFeatures = (id: string, fallback: string[]) => {
+    const features = plan.catalog?.find((item) => item.id === id)?.features;
+    const configured = Array.isArray(features)
+      ? features.filter((feature): feature is string => typeof feature === "string" && !!feature.trim()).map((feature) => feature.trim())
+      : [];
+    return configured.length ? configured : fallback;
+  };
 
   /** The action for a paid plan's card, from where the customer is now. */
   const paidAction = (which: PaidPlanId): React.ReactNode => {
@@ -385,10 +392,12 @@ export function PlanView() {
             action={<span className={quiet}>{current === "free" ? "Current plan" : "Included with every account"}</span>}
             points={[
               `${freeH} of processing each month`,
-              "Voice notes, uploads and meeting captures",
-              "Transcripts you can read and correct",
-              "Documents from templates, with search and action items",
-              "Calendar and public booking pages",
+              ...planFeatures("free", [
+                "Voice notes, uploads and meeting captures",
+                "Transcripts you can read and correct",
+                "Documents from templates, with search and action items",
+                "Calendar and public booking pages",
+              ]),
             ]}
           />
           <PlanCard
@@ -402,9 +411,11 @@ export function PlanView() {
             action={paidAction("pro")}
             points={[
               `${proH} of processing each month`,
-              "Everything in Free",
-              "A far larger allowance for busy weeks",
-              "Extra-hour packs that don’t reset",
+              ...planFeatures("pro", [
+                "Everything in Free",
+                "A far larger allowance for busy weeks",
+                "Extra-hour packs that don’t reset",
+              ]),
             ]}
           />
           <PlanCard
@@ -416,9 +427,11 @@ export function PlanView() {
             action={paidAction("business")}
             points={[
               `${businessH} of processing each month`,
-              "Everything in Pro",
-              "Room for back-to-back meetings and daily recording",
-              "The same extra-hour packs, if you ever need more",
+              ...planFeatures("business", [
+                "Everything in Pro",
+                "Room for back-to-back meetings and daily recording",
+                "The same extra-hour packs, if you ever need more",
+              ]),
             ]}
           />
         </div>

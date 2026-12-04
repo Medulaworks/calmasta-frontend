@@ -6,6 +6,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { adminDelete, adminGet, adminPatch, adminPost, adminPut } from "@/lib/admin-client";
 import { capability } from "@/lib/admin-capabilities";
+import { ToastStack, useToasts } from "@/components/ui/toast";
 import { inputClass } from "./ui";
 
 type Plan = { id: string; name: string; description: string; status: string; rank: number; version: number; priceCents: number; currency: string; billingCycle: "monthly" | "annual" | "one_time"; durationDays: number; minutesAllowance: number; rollover: boolean; features: string[]; limits: Record<string, unknown>; trialDays: number; maxUsageMinutes: number | null };
@@ -14,21 +15,30 @@ type Props = { planId: string | null };
 const field = `mt-1 ${inputClass}`;
 const integerText = (raw: string, min: number, max = Number.MAX_SAFE_INTEGER) => /^\d+$/.test(raw.trim()) && Number(raw) >= min && Number(raw) <= max;
 const key = () => crypto.randomUUID();
+const createdToastKey = "joobah:admin-plan-created";
 
 export function BillingPlanForm({ planId }: Props) {
   const router = useRouter();
+  const toasts = useToasts("billing-plan-form");
   const [plan, setPlan] = useState<Plan | null>(null);
   const [scope, setScope] = useState<MappingList["scope"] | null>(null);
   const [loading, setLoading] = useState(!!planId);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [form, setForm] = useState({ id: "", name: "", description: "", price: "", currency: "USD", billingCycle: "monthly" as Plan["billingCycle"], durationDays: "30", minutesAllowance: "", rollover: false, trialDays: "0", maxUsageMinutes: "", rank: "99", features: "", limits: "{}", reason: "", confirmRisk: false });
   const [mappingId, setMappingId] = useState("");
   const [variationId, setVariationId] = useState("0");
   const [mappingReason, setMappingReason] = useState("");
   const [mappingSaving, setMappingSaving] = useState(false);
-  const [mappingError, setMappingError] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(createdToastKey) === "1") {
+        sessionStorage.removeItem(createdToastKey);
+        toasts.push({ tone: "success", message: "Plan created." });
+      }
+    } catch { /* Session storage may be unavailable in private browsing. */ }
+  }, [toasts.push]);
 
   useEffect(() => {
     let active = true;
@@ -72,38 +82,40 @@ export function BillingPlanForm({ planId }: Props) {
 
   const submit = async () => {
     if (!valid || priceCents === null || !parsedLimits) return;
-    setSaving(true); setError(null); setNotice(null);
+    setSaving(true);
     const body = { name: form.name.trim(), description: form.description.trim(), priceCents, currency: form.currency.toUpperCase(), billingCycle: form.billingCycle, durationDays: Number(form.durationDays), minutesAllowance: Number(form.minutesAllowance), rollover: form.rollover, trialDays: Number(form.trialDays), maxUsageMinutes: form.maxUsageMinutes ? Number(form.maxUsageMinutes) : null, rank: Number(form.rank), features: form.features.split("\n").map((s) => s.trim()).filter(Boolean), limits: parsedLimits, confirmRisk: form.confirmRisk, reason: form.reason.trim() };
     try {
       if (plan) {
         await adminPatch(`/api/admin/billing/plans/${encodeURIComponent(plan.id)}`, body);
-        setNotice("Saved as a new plan version. Existing subscriptions keep their saved terms.");
+        toasts.push({ tone: "success", message: "New plan version saved. Existing subscriptions keep their saved terms." });
       } else {
-        await adminPost("/api/admin/billing/plans", { ...body, id: form.id.trim().toLowerCase() });
+        const newPlanId = form.id.trim().toLowerCase();
+        await adminPost("/api/admin/billing/plans", { ...body, id: newPlanId });
+        try { sessionStorage.setItem(createdToastKey, "1"); } catch { /* Continue to the new plan even if storage is unavailable. */ }
         setLoading(true);
-        router.replace(`/admin/plans/${encodeURIComponent(form.id.trim().toLowerCase())}/edit`);
+        router.replace(`/admin/plans/${encodeURIComponent(newPlanId)}/edit`);
         router.refresh();
       }
-    } catch (e) { setError(e instanceof Error ? e.message : "Couldn’t save the plan."); }
+    } catch (e) { toasts.push({ tone: "danger", message: e instanceof Error ? e.message : "Couldn’t save the plan." }); }
     finally { setSaving(false); }
   };
 
   const saveMapping = async () => {
     if (!plan || !scope?.configured || !integerText(mappingId, 1) || !integerText(variationId, 0) || !mappingReason.trim()) return;
-    setMappingSaving(true); setMappingError(null);
+    setMappingSaving(true);
     try {
       await adminPut(`/api/admin/billing/plans/${encodeURIComponent(plan.id)}/woo-mapping`, { productId: Number(mappingId), variationId: Number(variationId), reason: mappingReason.trim() }, { "Idempotency-Key": key() });
-      setMappingReason(""); setNotice("Woo product mapping saved. Checkout remains unchanged.");
-    } catch (e) { setMappingError(e instanceof Error ? e.message : "Couldn’t save the Woo mapping."); }
+      setMappingReason(""); toasts.push({ tone: "success", message: "Woo product mapping saved. Checkout is unchanged." });
+    } catch (e) { toasts.push({ tone: "danger", message: e instanceof Error ? e.message : "Couldn’t save the Woo mapping." }); }
     finally { setMappingSaving(false); }
   };
   const removeMapping = async () => {
     if (!plan || !mappingId || !mappingReason.trim()) return;
-    setMappingSaving(true); setMappingError(null);
+    setMappingSaving(true);
     try {
       await adminDelete(`/api/admin/billing/plans/${encodeURIComponent(plan.id)}/woo-mapping`, { reason: mappingReason.trim() }, { "Idempotency-Key": key() });
-      setMappingId(""); setVariationId("0"); setMappingReason(""); setNotice("Woo mapping removed. Checkout remains unchanged.");
-    } catch (e) { setMappingError(e instanceof Error ? e.message : "Couldn’t remove the Woo mapping."); }
+      setMappingId(""); setVariationId("0"); setMappingReason(""); toasts.push({ tone: "success", message: "Woo product mapping removed. Checkout is unchanged." });
+    } catch (e) { toasts.push({ tone: "danger", message: e instanceof Error ? e.message : "Couldn’t remove the Woo mapping." }); }
     finally { setMappingSaving(false); }
   };
 
@@ -111,8 +123,7 @@ export function BillingPlanForm({ planId }: Props) {
   if (loading) return <Card><p className="p-5 text-sm text-muted">Loading plan…</p></Card>;
   if (error && planId && !plan) return <Card><p role="alert" className="p-5 text-sm text-danger">{error}</p></Card>;
   return <div className="space-y-5">
-    <aside role="note" className="rounded-xl border border-warning/30 bg-warning/5 p-4 text-sm"><strong>Checkout protection:</strong> changes here configure the admin catalog and mapping. They do not change the customer plan page or enable Woo checkout. The existing `/plan/catalog` API reads this catalog, but the current frontend does not consume it. Existing approved Pro and pack checkout remains on its current configuration.</aside>
-    {notice && <p role="status" className="text-sm text-success">{notice}</p>}
+    <aside role="note" className="rounded-xl border border-warning/30 bg-warning/5 p-4 text-sm">Plan features and included minutes show on the customer plan page. Woo product mappings don’t change checkout.</aside>
     {error && <p role="alert" className="text-sm text-danger">{error}</p>}
     <Card><div className="space-y-6 p-5">
       <section className="grid gap-4 sm:grid-cols-2" aria-labelledby="identity-heading">
@@ -153,8 +164,8 @@ export function BillingPlanForm({ planId }: Props) {
         <label className="text-sm"><span className="font-medium">Variation ID</span><input value={variationId} onChange={(e) => setVariationId(e.target.value)} inputMode="numeric" className={field} /></label>
         <label className="text-sm sm:col-span-2"><span className="font-medium">Reason</span><input value={mappingReason} onChange={(e) => setMappingReason(e.target.value)} maxLength={500} className={field} /></label>
       </div>
-      {mappingError && <p role="alert" className="text-sm text-danger">{mappingError}</p>}
       <div className="flex flex-wrap justify-end gap-2"><Button disabled={!scope?.configured || plan.status !== "active" || !integerText(mappingId, 1) || !integerText(variationId, 0) || !mappingReason.trim() || mappingSaving} onClick={() => void saveMapping()}>{mappingSaving ? "Saving…" : "Save mapping"}</Button>{mappingId && <Button variant="danger" disabled={!mappingReason.trim() || mappingSaving} onClick={() => void removeMapping()}>Remove mapping</Button>}</div>
     </div></Card>}
+    <ToastStack items={toasts.items} onDismiss={toasts.dismiss} />
   </div>;
 }

@@ -1,5 +1,6 @@
 import { PageHeader } from "@/components/ui/page-header";
 import { PlanView } from "@/components/plan/plan-view";
+import { PurchaseSuccessDialog } from "@/components/plan/purchase-success-dialog";
 
 export const metadata = { title: "Plan and usage · Joobah" };
 
@@ -15,13 +16,7 @@ export default async function PlanPage({ searchParams }: Props) {
         title="Plan and usage"
         description="What your plan includes and how much of this month you’ve used."
       />
-      {purchase === "success" && (
-        <p
-          role="status"
-          className="rounded-lg border border-success/40 bg-success/10 px-4 py-3 text-sm">
-          Your payment was confirmed and your credits are active.
-        </p>
-      )}
+      {purchase === "success" && <PurchaseSuccessDialog />}
       <PlanView />
     </div>
   );
