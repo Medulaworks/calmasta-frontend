@@ -696,6 +696,6 @@ Next action: OTEL-09/OPERATIONS — operator provisions fixture capture/cookie a
 
 ## 2026-12-04 — email delivery log UI
 - **What was done:** FE-ADM05 added owner-gated delivery history with filters, pagination, recipient masking, and explicit reveal.
-- **Proof:** API full suite 722/722 and preflight passed; frontend focused tests 3/3, typecheck, and scoped ESLint passed.
+- **Proof:** API full suite 722/722 and preflight passed; frontend full suite 597/597, typecheck, and scoped ESLint passed.
 - **What is NOT done:** Staging workflow/deployment and hosted acceptance.
 - **Next action:** FE-ADM05 — merge paired changes to staging, then verify health/readiness and the admin page.
