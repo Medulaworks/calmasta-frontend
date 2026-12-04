@@ -1,7 +1,7 @@
 ## Current checkpoint (2026-12-04 — Admin email delivery log)
 
 - **What was done (files + behavior):** FE-ADM05 adds Settings → Email deliveries with owner capability gating, SMTP status/type/date/recipient filters, pagination, default recipient masking, and explicit recipient reveal.
-- **Proof (command + result + revision):** API preflight and disposable-DB suite passed (722/722); focused frontend tests passed 3/3; typecheck and scoped ESLint passed. The full frontend suite in the working checkout was 593/594 due to an unrelated local billing-plan copy expectation. Independent review findings were resolved. No browser automation.
+- **Proof (command + result + revision):** API preflight and disposable-DB suite passed (722/722); focused frontend tests passed 3/3; typecheck and scoped ESLint passed. The full frontend suite passed 597/597 after correcting stale assertions in the staging-base plan safety copy test. Independent review findings were resolved. No browser automation.
 - **What is NOT done:** Staging workflow/deployment and hosted acceptance.
 - **Next action (task ID + files):** FE-ADM05 — merge the paired API/frontend changes to staging, then verify staging health/readiness and the page.
 
