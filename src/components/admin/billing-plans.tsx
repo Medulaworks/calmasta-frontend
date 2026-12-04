@@ -27,8 +27,7 @@ export function BillingPlans({ readOnly = false }: { readOnly?: boolean }) {
   return (
     <div className="space-y-8">
       <aside className="rounded-xl border border-warning/30 bg-warning/5 p-4 text-sm" role="note">
-        <p className="font-semibold">Catalog configuration only</p>
-        <p className="mt-1 text-muted">Plan terms and Woo product mappings saved here do not change the customer plan page or checkout. The separate `/plan/catalog` API already reads this catalog, but the current frontend does not use it. The current Pro and credit-pack Woo flow continues to use its existing approved products and terms; a separate checkout rollout is required before a new plan can be purchased.</p>
+        <p>Plan features and included minutes show on the customer plan page. Woo product mappings don’t change checkout.</p>
       </aside>
       <section aria-labelledby="dyn-plans" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="dyn-plans" className="text-sm font-semibold">Versioned plan catalog</h2>{!readOnly && <ButtonLink href="/admin/plans/new" variant="primary">New plan</ButtonLink>}</div>

@@ -667,4 +667,4 @@ Internal authentication supersedes hosted-provider setup for FE-A01–FE-A04. Lo
 - **Proof:** Focused diagnostics tests 2/2, `pnpm run typecheck`, and `git diff --check` passed. Staging `/health` and `/ready` returned 200; no account-flow request was made.
 - **What is NOT done:** The original staging error cannot be reconstructed; deploy and retry are needed to capture a fresh correlation reference and identify the backend root cause.
 - **Next action:** FE-A04 — publish through the approved release process, retry staging auth, then inspect backend logs by correlation reference.
-| FE-PLAN01 | BILLING | Versioned plan catalog list with dedicated create/edit routes, full supported terms and explicit per-environment/store Woo product mapping; customer checkout remains unchanged | IMPLEMENTED | PARTIALLY_TESTED |
+| FE-PLAN01 | BILLING | Versioned plan catalog, customer-visible feature bullets, sound-enabled admin action feedback, and a payment-success dialog; checkout actions remain unchanged | IMPLEMENTED | PARTIALLY_TESTED |
