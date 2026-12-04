@@ -1,3 +1,11 @@
+## 2026-12-04 — Admin email delivery log
+
+- **Status:** FE-ADM05 IMPLEMENTED locally; PARTIALLY_TESTED.
+- **What was done:** Added the admin delivery log page with filters, pagination, default address masking and owner-only reveal through the existing same-origin BFF.
+- **Proof:** API preflight and disposable-DB suite passed (722/722); focused frontend tests 3/3, typecheck, scoped ESLint, and diff checks passed. Full frontend suite has one unrelated local billing-plan copy assertion failure.
+- **What is NOT done:** Staging workflow/deployment and hosted acceptance.
+- **Next action:** FE-ADM05 — merge to staging and verify the paired API migration/route and frontend page.
+
 ## 2026-11-27 — Admin viewer access and invitation usability
 
 - **Status:** IMPLEMENTED locally; PARTIALLY_TESTED.
