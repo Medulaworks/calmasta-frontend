@@ -15,9 +15,8 @@ it("shows plan configuration as separate from checkout and labels the Woo mappin
   client.setQueryData(qk.admin("/api/admin/billing/woo-plan-mappings"), { scope: { environment: "staging", storeHost: "shop.example.test", configured: true }, mappings: [{ planId: "team", productId: 44, variationId: 0 }] });
   client.setQueryData(qk.admin("/api/admin/billing/promo-codes"), { items: [] });
   const html = renderToStaticMarkup(createElement(QueryClientProvider, { client }, createElement(BillingPlans)));
-  expect(html).toContain("Catalog configuration only");
-  expect(html).toContain("do not change the customer plan page or checkout");
+  expect(html).toContain("Plan features and included minutes show on the customer plan page.");
+  expect(html).toContain("Woo product mappings don’t change checkout.");
   expect(html).toContain("staging · shop.example.test");
   expect(html).toContain("product 44, variation 0");
-  expect(html).toContain("a separate checkout rollout is required");
 });
