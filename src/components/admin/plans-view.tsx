@@ -9,26 +9,22 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ToastStack, useToasts } from "@/components/ui/toast";
 import { type Json, adminPatch, adminPost } from "@/lib/admin-client";
 import { capability } from "@/lib/admin-capabilities";
-import type { AdminPack, AdminPlan, PlanList } from "@/lib/admin-types";
+import type { AdminPack, PlanList } from "@/lib/admin-types";
 import { formatMinutes } from "@/lib/status";
 import { BillingPlans } from "./billing-plans";
-import { PlanCard } from "./plan-card";
-import { PlanEditor } from "./plan-editor";
 import { MenuTd, RowMenu } from "./row-menu";
 import { AdminUnavailable, DataTable, Notice, ResourceBoundary, SimpleDialog, Td, Th, inputClass, useResource } from "./ui";
 
-type Plan = Json<AdminPlan>;
 type Pack = Json<AdminPack>;
 
 const field = `mt-2 ${inputClass}`;
 const httpsOk = (t: string) => { if (!t.trim()) return true; try { return new URL(t.trim()).protocol === "https:"; } catch { return false; } };
 
-/** The three plans, the yearly discount, and the extra-hours packs: the same things the app's Plan page shows. */
+/** Admin catalog plus the separately configured annual discount and credit packs. */
 export function PlansView() {
   const res = useResource<Json<PlanList>>("/api/admin/plans");
   const canEdit = capability("settings_edit").allowed;
   const toasts = useToasts("plans-admin");
-  const [editing, setEditing] = useState<Plan | null>(null);
   const [discount, setDiscount] = useState(false);
   const [pack, setPack] = useState<Pack | "new" | null>(null);
   const [deleting, setDeleting] = useState<Pack | null>(null);
@@ -40,14 +36,11 @@ export function PlansView() {
         if ((data as { available?: boolean }).available === false) {
           return <div className="space-y-10">{!canEdit && <Notice>You have view-only access to plans and pricing. Ask an owner to make changes.</Notice>}<BillingPlans readOnly={!canEdit} /><AdminUnavailable title="Legacy store plans aren’t available yet"><p className="text-sm text-muted">Dynamic plan config above works without WooCommerce.</p></AdminUnavailable></div>;
         }
-        const { plans, packs, annualDiscountPct, enterpriseUrl } = data as Json<PlanList>;
+        const { packs, annualDiscountPct, enterpriseUrl } = data as Json<PlanList>;
         return (
         <div className="space-y-10">
           {!canEdit && <Notice>You have view-only access to plans and pricing. Ask an owner to make changes.</Notice>}
           <BillingPlans readOnly={!canEdit} />
-          <ul className="grid gap-5 md:grid-cols-3">
-            {plans.map((p) => <li key={p.id}><PlanCard plan={p} discountPct={annualDiscountPct} onOpen={canEdit ? () => setEditing(p) : undefined} /></li>)}
-          </ul>
 
           <Card>
             <div className="flex flex-wrap items-center justify-between gap-3 p-5 text-sm">
@@ -83,7 +76,6 @@ export function PlansView() {
             )}
           </section>
 
-          {canEdit && editing && <PlanEditor plan={editing} discountPct={annualDiscountPct} onClose={() => setEditing(null)} onSaved={done} />}
           {canEdit && discount && <DiscountDialog pct={annualDiscountPct} url={enterpriseUrl} onClose={() => setDiscount(false)} onSaved={() => done("Saved.")} />}
           {canEdit && pack && <PackDialog pack={pack === "new" ? null : pack} onClose={() => setPack(null)} onSaved={done} />}
           {canEdit && deleting && (
