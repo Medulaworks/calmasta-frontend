@@ -56,14 +56,16 @@ export function usePaged<I, P extends { nextCursor: string | null }>(url: string
 
   // Anything loaded for a different URL (an older filter) counts as still loading.
   const current = loaded && loaded.url === url ? loaded : null;
-  const loadMore = async () => {
-    if (!current?.cursor || !url) return;
+  const loadMore = async (): Promise<boolean> => {
+    if (!current?.cursor || !url) return false;
     setMore(true);
     try {
       const page = await adminGet<P>(`${url}${url.includes("?") ? "&" : "?"}cursor=${encodeURIComponent(current.cursor)}`);
       setLoaded((cur) => (cur && cur.url === url ? { ...cur, rows: [...cur.rows, ...pickRef.current(page)], cursor: page.nextCursor, message: "" } : cur));
+      return true;
     } catch (err) {
       setLoaded((cur) => (cur ? { ...cur, message: err instanceof Error ? err.message : "Couldn’t load more." } : cur));
+      return false;
     } finally {
       setMore(false);
     }
